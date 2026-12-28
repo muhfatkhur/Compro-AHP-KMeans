@@ -5,18 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin | Bengkel Mas Das</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    @include('partials.fonts')
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
     <style>
         body { 
-            font-family: 'Inter', sans-serif; 
+            font-family: var(--font-geist-sans); 
             background-color: #000000; 
         }
-        .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-jakarta { font-family: var(--font-outfit); }
         
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -55,7 +54,7 @@
             margin-right: 12px;
             cursor: pointer;
             transition: all 0.2s;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: var(--font-outfit);
             font-weight: 600;
         }
         input[type="file"]::file-selector-button:hover {
@@ -92,16 +91,16 @@
     <aside class="w-[280px] h-screen sticky top-0 flex flex-col flex-shrink-0 z-40 bg-[#050505] border-r border-white/5 selection:bg-orange-500/30">
         <div class="h-24 flex items-center px-8 border-b border-white/5">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-700 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-[0_0_20px_rgba(234,88,12,0.4)] ring-1 ring-orange-500/50 tracking-tighter" style="font-family: 'Plus Jakarta Sans', sans-serif;">MD</div>
+                <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-700 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-[0_0_20px_rgba(234,88,12,0.4)] ring-1 ring-orange-500/50 tracking-tighter" style="font-family: var(--font-outfit);">MD</div>
                 <div>
-                    <span class="font-extrabold text-lg tracking-tight text-white leading-none block" style="font-family: 'Plus Jakarta Sans', sans-serif;">Admin Panel</span>
-                    <span class="text-[9px] font-bold text-orange-500 uppercase tracking-widest mt-1 block" style="font-family: 'Plus Jakarta Sans', sans-serif;">Balai Karya</span>
+                    <span class="font-extrabold text-lg tracking-tight text-white leading-none block" style="font-family: var(--font-outfit);">Admin Panel</span>
+                    <span class="text-[9px] font-bold text-orange-500 uppercase tracking-widest mt-1 block" style="font-family: var(--font-geist-sans);">Balai Karya</span>
                 </div>
             </div>
         </div>
         
-        <div class="flex-1 overflow-y-auto py-6 px-4 space-y-1 text-sm font-medium" style="font-family: 'Inter', sans-serif;">
-            <p class="px-4 text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-3 mt-2" style="font-family: 'Plus Jakarta Sans', sans-serif;">Menu Utama</p>
+        <div class="flex-1 overflow-y-auto py-6 px-4 space-y-1 text-sm font-medium" style="font-family: var(--font-geist-sans);">
+            <p class="px-4 text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-3 mt-2" style="font-family: var(--font-outfit);">Menu Utama</p>
             
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.dashboard') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
                 <i class="fa-solid fa-layer-group w-5 text-center"></i> Dashboard
@@ -125,7 +124,7 @@
             </a>
             
             {{-- [DINONAKTIFKAN] Menu Algoritma K-Means & AHP dihilangkan
-            <p class="px-4 text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-3 mt-8" style="font-family: 'Plus Jakarta Sans', sans-serif;">Algoritma & Analisis</p>
+            <p class="px-4 text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-3 mt-8" style="font-family: var(--font-outfit);">Algoritma & Analisis</p>
             <a href="{{ route('admin.kmeans') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.kmeans') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
                 <i class="fa-solid fa-chart-pie w-5 text-center"></i>  K-Means
             </a>

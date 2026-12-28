@@ -5,9 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tentang Kami - Bengkel Mas Das Balai Karya</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    @include('partials.fonts')
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
         .glass { background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(16px); }
         .hero-gradient { background: radial-gradient(circle at top right, #eef2ff 0%, #ffffff 50%, #f8fafc 100%); }
         .dot-pattern {

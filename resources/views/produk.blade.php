@@ -6,13 +6,13 @@
     <meta name="color-scheme" content="dark">
     <title>Katalog Produk | Bengkel Mas Das Balai Karya</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    @include('partials.fonts')
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
 
     <style>
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-family: var(--font-geist-sans);
             background-color: #09090b;
             color: #d4d4d8;
             overflow-x: hidden;
@@ -292,7 +292,7 @@
             }
 
             const waMsg = encodeURIComponent('Halo Bengkel Mas Das, saya tertarik dengan produk ' + nama + '. Boleh minta detail lebih lanjut?');
-            document.getElementById('modalWaBtn').href = 'https://wa.me/085642219597?text=' + waMsg;
+            document.getElementById('modalWaBtn').href = 'https://wa.me/6285642219597?text=' + waMsg;
 
             const modal = document.getElementById('modalProduk');
             const overlay = document.getElementById('modalOverlay');

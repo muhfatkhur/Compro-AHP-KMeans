@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login Admin - Bengkel Mas Das</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Plus Jakarta Sans', sans-serif; }</style>
+    @include('partials.fonts')
 </head>
 <body class="bg-slate-50 min-h-screen flex items-center justify-center p-6">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-xl p-10 border border-slate-100">

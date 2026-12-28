@@ -15,9 +15,10 @@ class HomeController extends Controller
 {
     public function beranda(): View
     {
-        $dataLayanan = Layanan::orderBy('id', 'desc')->limit(3)->get();
-        $dataProduk = Penjualan::orderBy('id', 'desc')->limit(4)->get();
-        return view('beranda', compact('dataLayanan', 'dataProduk'));
+        $dataLayanan = Layanan::orderBy('id', 'desc')->get();
+        $dataProduk = Penjualan::with('kategori')->orderBy('id', 'desc')->get();
+        $dataKategori = Kategori::orderBy('nama_kategori', 'asc')->get();
+        return view('beranda', compact('dataLayanan', 'dataProduk', 'dataKategori'));
     }
 
     public function layanan(): View

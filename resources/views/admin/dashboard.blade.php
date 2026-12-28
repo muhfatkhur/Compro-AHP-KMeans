@@ -5,14 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Dashboard Admin — Bengkel Mas Das Balai Karya</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    @include('partials.fonts')
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        :root { --font-sans: 'Geist'; }
-        body { font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #1C1917; color: #D6D3D1; -webkit-font-smoothing: antialiased; }
-        h1, h2, h3, .font-display { font-family: var(--font-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #FAFAF9; }
-        .font-mono-spec { font-family: 'Geist Mono', monospace; }
+        body { font-family: var(--font-geist-sans); background-color: #1C1917; color: #D6D3D1; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3, .font-display { font-family: var(--font-outfit); color: #FAFAF9; }
+        .font-mono-spec { font-family: var(--font-geist-mono); }
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-thumb { background: #44403C; border-radius: 9999px; }
     </style>
