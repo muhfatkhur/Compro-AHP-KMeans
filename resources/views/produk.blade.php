@@ -65,7 +65,7 @@
         <div class="max-w-7xl mx-auto px-6 lg:px-8 h-16 flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg overflow-hidden border border-white/10 shadow-sm">
-                    <img src="{{ asset('images/logo.jpg') }}" alt="Logo" class="w-full h-full object-cover">
+                    <img src="{{ asset('images/logo.png') }}" alt="Logo" class="w-full h-full object-cover">
                 </div>
                 <div>
                     <h1 class="font-extrabold text-sm tracking-tight text-white leading-none">Mas Das</h1>

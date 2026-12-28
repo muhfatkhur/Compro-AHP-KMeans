@@ -82,7 +82,7 @@
             <div class="flex justify-between items-center h-20">
                 <a href="{{ route('beranda') }}" class="flex items-center gap-4 cursor-pointer group">
                     <div class="w-12 h-12 rounded-xl overflow-hidden border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] group-hover:border-orange-500/50 transition-colors">
-                        <img src="{{ asset('images/logo.jpg') }}" alt="Logo Mas Das" class="w-full h-full object-cover">
+                        <img src="{{ asset('images/logo.png') }}" alt="Logo Mas Das" class="w-full h-full object-cover">
                     </div>
                     <div>
                         <h1 class="font-extrabold text-xl tracking-tight text-white leading-none">Mas Das</h1>

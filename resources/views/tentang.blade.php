@@ -25,7 +25,7 @@
         <div class="max-w-7xl mx-auto px-6">
             <div class="flex justify-between items-center h-20">
                 <div class="flex items-center gap-3">
-                    <img src="{{ asset('images/37820.jpg.jpeg') }}" alt="Logo Bengkel Mas Das" class="h-12 w-auto object-contain drop-shadow-sm">
+                    <img src="{{ asset('images/logo-hd.png') }}" alt="Logo Bengkel Mas Das" class="h-10 w-auto object-contain drop-shadow-sm">
                     <div class="hidden sm:block">
                         <h1 class="font-extrabold text-lg uppercase tracking-tighter text-slate-900 leading-none">Bengkel Mas Das</h1>
                         <p class="text-[10px] font-bold text-indigo-600 uppercase tracking-[0.2em]">Balai Karya</p>
