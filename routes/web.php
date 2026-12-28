@@ -20,18 +20,20 @@ Route::get('/tentang-kami', [HomeController::class, 'tentang'])->name('tentang')
 Route::get('/kontak', [HomeController::class, 'kontak'])->name('kontak');
 Route::post('/kirim-pesan', [HomeController::class, 'simpanKontak'])->name('kirim.pesan');
 
-Route::post('/register-pelanggan', [CustomerAuthController::class, 'register'])->name('customer.register.submit');
-Route::post('/login-pelanggan', [CustomerAuthController::class, 'login'])->name('customer.login.submit');
-Route::post('/logout-pelanggan', [CustomerAuthController::class, 'logout'])->name('customer.logout');
+// [DINONAKTIFKAN] Login/Register/Logout pelanggan tidak lagi diperlukan (kuesioner dihilangkan)
+// Route::post('/register-pelanggan', [CustomerAuthController::class, 'register'])->name('customer.register.submit');
+// Route::post('/login-pelanggan', [CustomerAuthController::class, 'login'])->name('customer.login.submit');
+// Route::post('/logout-pelanggan', [CustomerAuthController::class, 'logout'])->name('customer.logout');
 
-Route::middleware('auth:pelanggan')->group(function () {
-    Route::get('/dashboard-kustomer', [CustomerDashboardController::class, 'index'])->name('customer.dashboard');
-    
-    Route::get('/konsultasi', [CustomerDashboardController::class, 'konsultasi'])->name('customer.konsultasi');
-    Route::post('/konsultasi', [CustomerDashboardController::class, 'simpanKonsultasi'])->name('customer.konsultasi.submit');
-    
-    Route::post('/dashboard-kustomer/survei', [CustomerDashboardController::class, 'simpanSurvei'])->name('customer.survei.submit');
-});
+// [DINONAKTIFKAN] Area dashboard kustomer, konsultasi berbasis login, dan survei kuesioner
+// Route::middleware('auth:pelanggan')->group(function () {
+//     Route::get('/dashboard-kustomer', [CustomerDashboardController::class, 'index'])->name('customer.dashboard');
+//     
+//     Route::get('/konsultasi', [CustomerDashboardController::class, 'konsultasi'])->name('customer.konsultasi');
+//     Route::post('/konsultasi', [CustomerDashboardController::class, 'simpanKonsultasi'])->name('customer.konsultasi.submit');
+//     
+//     Route::post('/dashboard-kustomer/survei', [CustomerDashboardController::class, 'simpanSurvei'])->name('customer.survei.submit');
+// });
 
 Route::prefix('admin')->group(function () {
     Route::get('/', [AdminController::class, 'login'])->name('admin.login');
@@ -42,8 +44,9 @@ Route::prefix('admin')->group(function () {
     Route::get('/pelanggan', [PelangganController::class, 'pelanggan'])->name('admin.pelanggan');
     Route::delete('/pelanggan/{id}', [PelangganController::class, 'destroy'])->name('admin.pelanggan.destroy');
     
-    Route::get('/kuesioner', [KuesionerController::class, 'index'])->name('admin.kuesioner');
-    Route::delete('/kuesioner/{id}', [KuesionerController::class, 'destroy'])->name('admin.kuesioner.destroy');
+    // [DINONAKTIFKAN] Modul Kuesioner dihilangkan
+    // Route::get('/kuesioner', [KuesionerController::class, 'index'])->name('admin.kuesioner');
+    // Route::delete('/kuesioner/{id}', [KuesionerController::class, 'destroy'])->name('admin.kuesioner.destroy');
 
     Route::get('/konsultasi', [App\Http\Controllers\KonsultasiAdminController::class, 'index'])->name('admin.konsultasi');
     Route::put('/konsultasi/{id}/balas', [App\Http\Controllers\KonsultasiAdminController::class, 'balas'])->name('admin.konsultasi.balas');
@@ -60,8 +63,9 @@ Route::prefix('admin')->group(function () {
     Route::post('/admin/kategori', [ProdukController::class, 'storeKategori'])->name('admin.kategori.store');
     Route::delete('/produk/{id}', [ProdukController::class, 'destroy'])->name('admin.produk.destroy'); 
     
-    Route::get('/kmeans', [SpkController::class, 'kmeans'])->name('admin.kmeans');
-    Route::post('/kmeans/hitung', [SpkController::class, 'hitungKmeans'])->name('admin.kmeans.hitung');
-    Route::get('/ahp', [SpkController::class, 'ahp'])->name('admin.ahp');
-    Route::post('/ahp/hitung', [SpkController::class, 'hitungAhp'])->name('admin.ahp.hitung');
+    // [DINONAKTIFKAN] Algoritma K-Means & AHP dihilangkan
+    // Route::get('/kmeans', [SpkController::class, 'kmeans'])->name('admin.kmeans');
+    // Route::post('/kmeans/hitung', [SpkController::class, 'hitungKmeans'])->name('admin.kmeans.hitung');
+    // Route::get('/ahp', [SpkController::class, 'ahp'])->name('admin.ahp');
+    // Route::post('/ahp/hitung', [SpkController::class, 'hitungAhp'])->name('admin.ahp.hitung');
 });

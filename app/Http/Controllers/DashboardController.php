@@ -25,21 +25,49 @@ class DashboardController extends Controller
             ->whereYear('created_at', $tahunIni)
             ->count();
 
-        $totalKuesioner = DB::table('kuesioner')->count();
-        $kuesionerBaru = DB::table('kuesioner')
-            ->whereMonth('created_at', $bulanIni)
+        // [DINONAKTIFKAN] Modul Kuesioner, Sumber Info (dari Kuesioner), K-Means, dan AHP dihilangkan
+        // $totalKuesioner = DB::table('kuesioner')->count();
+        // $kuesionerBaru = DB::table('kuesioner')
+        //     ->whereMonth('created_at', $bulanIni)
+        //     ->whereYear('created_at', $tahunIni)
+        //     ->count();
+        // $kuesionerBelumDiproses = 0;
+        // $sumberData = DB::table('kuesioner')
+        //         ->select('sumber_informasi', DB::raw('count(*) as total'))
+        //         ->groupBy('sumber_informasi')
+        //         ->get();
+        // $labelSumber = $sumberData->pluck('sumber_informasi')->toArray();
+        // $dataSumber = $sumberData->pluck('total')->toArray();
+        // $kuesionerBulanMentah = DB::table('kuesioner')
+        //     ->select(DB::raw('MONTH(created_at) as bulan'), DB::raw('count(*) as total'))
+        //     ->whereYear('created_at', $tahunIni)
+        //     ->groupBy('bulan')
+        //     ->get();
+        // $dataKuesionerBulanan = array_fill(0, 12, 0);
+        // foreach ($kuesionerBulanMentah as $kb) {
+        //     if ($kb->bulan >= 1 && $kb->bulan <= 12) {
+        //         $dataKuesionerBulanan[$kb->bulan - 1] = $kb->total;
+        //     }
+        // }
+        $totalKuesioner = 0;
+        $kuesionerBaru = 0;
+        $kuesionerBelumDiproses = 0;
+        $labelSumber = [];
+        $dataSumber = [];
+        $dataKuesionerBulanan = array_fill(0, 12, 0);
+
+        $pelangganBulanMentah = DB::table('pelanggan')
+            ->select(DB::raw('MONTH(created_at) as bulan'), DB::raw('count(*) as total'))
             ->whereYear('created_at', $tahunIni)
-            ->count();
-            
-        $kuesionerBelumDiproses = 0; 
+            ->groupBy('bulan')
+            ->get();
 
-        $sumberData = DB::table('kuesioner')
-                ->select('sumber_informasi', DB::raw('count(*) as total'))
-                ->groupBy('sumber_informasi')
-                ->get();
-
-        $labelSumber = $sumberData->pluck('sumber_informasi')->toArray();
-        $dataSumber = $sumberData->pluck('total')->toArray();
+        $dataPelangganBulanan = array_fill(0, 12, 0);
+        foreach ($pelangganBulanMentah as $pb) {
+            if ($pb->bulan >= 1 && $pb->bulan <= 12) {
+                $dataPelangganBulanan[$pb->bulan - 1] = $pb->total;
+            }
+        }
 
         $totalProduk = DB::table('penjualan')->count();
 
@@ -51,19 +79,6 @@ class DashboardController extends Controller
             ->orderBy('id', 'desc')
             ->limit(5)
             ->get();
-
-        $kuesionerBulanMentah = DB::table('kuesioner')
-            ->select(DB::raw('MONTH(created_at) as bulan'), DB::raw('count(*) as total'))
-            ->whereYear('created_at', $tahunIni)
-            ->groupBy('bulan')
-            ->get();
-
-        $dataKuesionerBulanan = array_fill(0, 12, 0);
-        foreach ($kuesionerBulanMentah as $kb) {
-            if ($kb->bulan >= 1 && $kb->bulan <= 12) {
-                $dataKuesionerBulanan[$kb->bulan - 1] = $kb->total;
-            }
-        }
 
         return view('admin.dashboard', compact(
             'totalPelanggan',
@@ -78,7 +93,8 @@ class DashboardController extends Controller
             'pesanTerbaru',
             'labelSumber',
             'dataSumber',
-            'dataKuesionerBulanan'
+            'dataKuesionerBulanan',
+            'dataPelangganBulanan'
         ));
     }
 }

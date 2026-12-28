@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Engine K-Means </title>
+    <title> K-Means </title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
@@ -52,7 +52,7 @@
                 <form action="{{ route('admin.kmeans.hitung') }}" method="POST">
                     @csrf
                     <button type="submit" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-[0_0_20px_rgba(249,115,22,0.4)] transition-all flex items-center gap-2 transform hover:scale-105 border border-orange-400/50">
-                        <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i> Jalankan Engine K-Means
+                        <i class="fa-solid fa-wand-magic-sparkles animate-pulse"></i> Jalankan  K-Means
                     </button>
                 </form>
                 @else

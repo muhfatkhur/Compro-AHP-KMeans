@@ -3,215 +3,155 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin | Bengkel Mas Das</title>
+    <title>Dashboard Admin — Bengkel Mas Das Balai Karya</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
     <style>
-        body { 
-            font-family: 'Inter', sans-serif; 
-            background-color: #000000; 
-        }
-        .font-jakarta { font-family: 'Plus Jakarta Sans', sans-serif; }
-        
-        ::-webkit-scrollbar { width: 2px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 10px; }
-
-        body { animation: enterPage 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
-        @keyframes enterPage { 0% { opacity: 0; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1); } }
-        body.page-leaving { opacity: 0; transform: scale(0.98); transition: all 0.4s ease; }
-
-        .ultra-card {
-            background: #09090b;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
-            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .ultra-card:hover {
-            border-color: rgba(249, 115, 22, 0.2);
-            box-shadow: 0 10px 40px -10px rgba(249, 115, 22, 0.1);
-            transform: translateY(-2px);
-        }
-
-        .glow-text {
-            text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
-        }
+        body { font-family: 'Geist', sans-serif; background-color: #f7f6f2; color: #111110; -webkit-font-smoothing: antialiased; }
+        h1, h2, h3, .font-display { font-family: 'Outfit', sans-serif; }
+        .font-mono-spec { font-family: 'Geist Mono', monospace; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #d4d2c9; border-radius: 9999px; }
     </style>
 </head>
-<body class="flex h-screen overflow-hidden text-zinc-400">
+<body class="flex min-h-screen lg:h-screen lg:overflow-hidden selection:bg-[#e24e10] selection:text-white">
 
-    @include('admin.sidebar')
+    @include('admin.sidebar', ['theme' => 'dark-rail'])
 
-    <main class="flex-1 flex flex-col h-screen overflow-hidden relative">
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-orange-500/10 blur-[150px] rounded-full pointer-events-none z-0"></div>
-
-        <header class="pt-10 px-10 pb-6 flex justify-between items-end flex-shrink-0 relative z-10 border-b border-white/[0.02] bg-transparent">
-            <div class="fade-right" data-aos="fade-right" data-aos-duration="800">
-                <h2 class="text-3xl font-extrabold font-jakarta text-white tracking-tight glow-text">Dashboard</h2>
-                <p class="text-zinc-500 text-sm mt-1.5 font-medium flex items-center gap-2">
-                    Sistem SPK aktif. Mengawasi <span class="text-white">{{ $totalPelanggan }} Entitas</span>
-                </p>
+    <main class="flex-1 flex flex-col min-w-0 lg:h-screen lg:overflow-hidden">
+        <!-- Crisp Workspace Header -->
+        <header class="bg-white border-b border-[#dfddd6] px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4 flex-shrink-0 sticky top-0 z-20">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="toggleAdminSidebar()" aria-label="Buka menu" class="lg:hidden w-9 h-9 border border-[#dfddd6] bg-[#f7f6f2] flex items-center justify-center">
+                    <i class="fa-solid fa-bars text-sm"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 class="text-lg sm:text-xl font-extrabold text-[#111110] tracking-tight truncate">Dashboard</h1>
+                    <p class="font-mono-spec text-[11px] text-[#52524e] uppercase tracking-wider truncate">{{ date('d M Y') }} &bull; {{ Auth::user()->name ?? 'Admin' }}</p>
+                </div>
             </div>
-            <div class="fade-left" data-aos="fade-left" data-aos-duration="800">
-                <p class="text-xs font-jakarta font-semibold text-zinc-500 uppercase tracking-widest">{{ date('l, d F Y') }}</p>
+
+            <div class="flex items-center gap-2.5 flex-shrink-0">
+                <a href="{{ route('admin.konsultasi') }}" class="hidden sm:inline-flex items-center gap-2 border border-[#dfddd6] hover:border-[#111110] text-[#111110] px-3.5 py-2 rounded-sm text-xs font-bold transition-colors">
+                    Pesan Masuk
+                </a>
+                <a href="{{ route('admin.produk') }}" class="bg-[#e24e10] hover:bg-[#c23e08] text-white px-4 py-2 rounded-sm text-xs font-bold transition-colors">
+                    + Tambah Produk
+                </a>
             </div>
         </header>
 
-        <div class="flex-1 overflow-y-auto px-10 pb-12 pt-8 relative z-10">
-            
-            @if(isset($kuesionerBelumDiproses) && $kuesionerBelumDiproses > 0)
-            <div data-aos="zoom-in" class="mb-8 bg-gradient-to-r from-[#09090b] to-[#1a0f00] border border-orange-500/20 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between shadow-[0_0_30px_rgba(249,115,22,0.05)]">
-                <div class="flex items-center gap-5">
-                    <div class="w-12 h-12 rounded-full border border-orange-500/30 text-orange-500 flex items-center justify-center text-xl shadow-[inset_0_0_15px_rgba(249,115,22,0.2)]">
-                        <i class="fa-solid fa-microchip"></i>
-                    </div>
-                    <div>
-                        <h4 class="font-jakarta font-bold text-white text-base">Komputasi SPK Tertunda</h4>
-                        <p class="text-sm text-zinc-400 mt-0.5">Terdapat <span class="text-orange-400 font-bold">{{ $kuesionerBelumDiproses }} kuesioner baru</span>. Segera jalankan algoritma K-Means.</p>
-                    </div>
-                </div>
-                <a href="{{ route('admin.kmeans') }}" class="mt-4 md:mt-0 bg-white hover:bg-zinc-200 text-black px-6 py-2.5 rounded-full text-sm font-bold transition-all shadow-[0_0_15px_rgba(255,255,255,0.2)]">
-                    Jalankan Engine <i class="fa-solid fa-arrow-right ml-1"></i>
-                </a>
-            </div>
-            @endif
+        <!-- Scrollable Workspace Body -->
+        <div class="flex-1 lg:overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
-                
-                <div data-aos="fade-up" data-aos-delay="100" class="ultra-card p-6 relative group">
-                    <div class="flex items-center justify-between mb-8">
-                        <p class="text-sm font-semibold text-zinc-500">Pelanggan</p>
-                        <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-orange-400 transition-colors">
-                            <i class="fa-solid fa-users text-sm"></i>
-                        </div>
-                    </div>
-                    <div class="flex items-end justify-between">
-                        <h3 class="font-jakarta text-4xl font-semibold text-white tracking-tight">{{ $totalPelanggan }}</h3>
-                        <span class="text-[11px] font-bold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded flex items-center gap-1"><i class="fa-solid fa-arrow-trend-up"></i> {{ $pelangganBaru }}</span>
+            <!-- Hard-Ruled KPI Strip -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 bg-white border border-[#dfddd6] divide-x divide-y lg:divide-y-0 divide-[#dfddd6]">
+                <div class="p-5 sm:p-6">
+                    <p class="font-mono-spec text-[10px] font-semibold text-[#52524e] uppercase tracking-widest">Total Pelanggan</p>
+                    <div class="flex items-baseline justify-between gap-2 mt-3">
+                        <span class="text-3xl font-extrabold text-[#111110] tabular-nums">{{ $totalPelanggan }}</span>
+                        <span class="font-mono-spec text-[11px] font-semibold text-emerald-700">+{{ $pelangganBaru }}</span>
                     </div>
                 </div>
-                
-                <div data-aos="fade-up" data-aos-delay="200" class="ultra-card p-6 relative group">
-                    <div class="flex items-center justify-between mb-8">
-                        <p class="text-sm font-semibold text-zinc-500">Tiket Konsultasi</p>
-                        <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-orange-400 transition-colors">
-                            <i class="fa-solid fa-ticket text-sm"></i>
-                        </div>
-                    </div>
-                    <div class="flex items-end justify-between">
-                        <h3 class="font-jakarta text-4xl font-semibold text-white tracking-tight">{{ $tiketMasuk }}</h3>
-                        @if($tiketPending > 0)
-                            <span class="text-[11px] font-bold text-rose-400 bg-rose-400/10 px-2 py-0.5 rounded animate-pulse">{{ $tiketPending }} pending</span>
-                        @else
-                            <span class="text-[11px] font-bold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded">Aman</span>
-                        @endif
+                <div class="p-5 sm:p-6">
+                    <p class="font-mono-spec text-[10px] font-semibold text-[#52524e] uppercase tracking-widest">Tiket Masuk</p>
+                    <div class="flex items-baseline justify-between gap-2 mt-3">
+                        <span class="text-3xl font-extrabold text-[#111110] tabular-nums">{{ $tiketMasuk }}</span>
+                        <span class="font-mono-spec text-[11px] font-semibold text-[#52524e]">total</span>
                     </div>
                 </div>
-
-                <div data-aos="fade-up" data-aos-delay="300" class="ultra-card p-6 relative group">
-                    <div class="flex items-center justify-between mb-8">
-                        <p class="text-sm font-semibold text-zinc-500">Data Kuesioner</p>
-                        <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-orange-400 transition-colors">
-                            <i class="fa-solid fa-clipboard-check text-sm"></i>
-                        </div>
-                    </div>
-                    <div class="flex items-end justify-between">
-                        <h3 class="font-jakarta text-4xl font-semibold text-white tracking-tight">{{ $totalKuesioner }}</h3>
-                        <span class="text-[11px] font-bold text-emerald-400 bg-emerald-400/10 px-2 py-0.5 rounded flex items-center gap-1"><i class="fa-solid fa-arrow-trend-up"></i> {{ $kuesionerBaru }}</span>
+                <div class="p-5 sm:p-6">
+                    <p class="font-mono-spec text-[10px] font-semibold text-[#52524e] uppercase tracking-widest">Menunggu Balasan</p>
+                    <div class="flex items-baseline justify-between gap-2 mt-3">
+                        <span class="text-3xl font-extrabold {{ $tiketPending > 0 ? 'text-[#e24e10]' : 'text-[#111110]' }} tabular-nums">{{ $tiketPending }}</span>
+                        <span class="font-mono-spec text-[11px] font-semibold {{ $tiketPending > 0 ? 'text-[#e24e10]' : 'text-emerald-700' }}">{{ $tiketPending > 0 ? 'perlu aksi' : 'aman' }}</span>
                     </div>
                 </div>
-
-                <div data-aos="fade-up" data-aos-delay="400" class="ultra-card p-6 relative group">
-                    <div class="flex items-center justify-between mb-8">
-                        <p class="text-sm font-semibold text-zinc-500">Katalog Sistem</p>
-                        <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-zinc-400 group-hover:text-orange-400 transition-colors">
-                            <i class="fa-solid fa-box-open text-sm"></i>
-                        </div>
-                    </div>
-                    <div class="flex items-end justify-between">
-                        <h3 class="font-jakarta text-4xl font-semibold text-white tracking-tight">{{ $totalProduk }}</h3>
-                        <span class="text-[11px] font-bold text-zinc-500 bg-white/5 px-2 py-0.5 rounded">Aktif</span>
+                <div class="p-5 sm:p-6">
+                    <p class="font-mono-spec text-[10px] font-semibold text-[#52524e] uppercase tracking-widest">Produk Katalog</p>
+                    <div class="flex items-baseline justify-between gap-2 mt-3">
+                        <span class="text-3xl font-extrabold text-[#111110] tabular-nums">{{ $totalProduk }}</span>
+                        <a href="{{ route('admin.produk') }}" class="font-mono-spec text-[11px] font-semibold text-[#e24e10] hover:underline">kelola &rarr;</a>
                     </div>
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
-                
-                <div data-aos="fade-right" data-aos-offset="50" class="ultra-card p-8 lg:col-span-2 flex flex-col">
-                    <div class="flex justify-between items-start mb-8">
+            <!-- Main Chart + Ticket Summary Split -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                <div class="xl:col-span-8 bg-white border border-[#dfddd6] p-6">
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-[#eceae3]">
                         <div>
-                            <h3 class="font-jakarta font-semibold text-white text-lg tracking-wide">Volume Interaksi Kuesioner</h3>
-                            <p class="text-sm text-zinc-500 mt-1">Akumulasi data masuk sepanjang tahun</p>
+                            <h2 class="font-bold text-[#111110] text-base">Pertumbuhan Pelanggan {{ date('Y') }}</h2>
+                            <p class="text-xs text-[#52524e] mt-0.5">Jumlah pendaftaran tercatat per bulan</p>
                         </div>
+                        <span class="font-mono-spec text-[11px] font-semibold text-[#e24e10] uppercase tracking-wider">{{ $totalPelanggan }} total</span>
                     </div>
-                    <div class="flex-1 min-h-[250px] relative w-full">
+                    <div class="h-[260px] relative w-full">
                         <canvas id="chartBulan"></canvas>
                     </div>
                 </div>
 
-                <div data-aos="fade-left" data-aos-offset="50" class="ultra-card p-8 flex flex-col">
-                    <div class="flex justify-between items-start mb-4">
-                        <div>
-                            <h3 class="font-jakarta font-semibold text-white text-lg tracking-wide">Distribusi Trafik</h3>
-                            <p class="text-sm text-zinc-500 mt-1">Sumber pengunjung bengkel</p>
+                <div class="xl:col-span-4 bg-white border border-[#dfddd6] p-6 flex flex-col justify-between">
+                    <div>
+                        <h2 class="font-bold text-[#111110] text-base pb-4 border-b border-[#eceae3]">Status Konsultasi</h2>
+                        <div class="divide-y divide-[#eceae3] mt-2">
+                            <div class="py-4 flex items-center justify-between">
+                                <span class="text-sm text-[#52524e]">Menunggu Balasan</span>
+                                <span class="font-mono-spec text-lg font-bold text-[#e24e10] tabular-nums">{{ $tiketPending }}</span>
+                            </div>
+                            <div class="py-4 flex items-center justify-between">
+                                <span class="text-sm text-[#52524e]">Telah Selesai</span>
+                                <span class="font-mono-spec text-lg font-bold text-[#111110] tabular-nums">{{ $tiketSelesai }}</span>
+                            </div>
+                            <div class="py-4 flex items-center justify-between">
+                                <span class="text-sm font-semibold text-[#111110]">Total Keseluruhan</span>
+                                <span class="font-mono-spec text-lg font-bold text-[#111110] tabular-nums">{{ $tiketMasuk }}</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="flex-1 min-h-[200px] relative w-full flex items-center justify-center">
-                        <canvas id="chartSumber"></canvas>
-                    </div>
+                    <a href="{{ route('admin.konsultasi') }}" class="mt-6 w-full py-3 bg-[#111110] hover:bg-[#e24e10] text-white text-xs font-bold uppercase tracking-wider text-center rounded-sm transition-colors">
+                        Buka Daftar Pesan &rarr;
+                    </a>
                 </div>
             </div>
 
-            <div data-aos="fade-up" data-aos-offset="50" class="mt-6 ultra-card overflow-hidden">
-                <div class="p-8 flex justify-between items-center border-b border-white/[0.05]">
+            <!-- Recent Messages Table -->
+            <div class="bg-white border border-[#dfddd6] overflow-hidden">
+                <div class="px-6 py-4 border-b border-[#dfddd6] flex items-center justify-between gap-4">
                     <div>
-                        <h3 class="font-jakarta font-semibold text-white text-lg tracking-wide">Pesan Front-End Terbaru</h3>
+                        <h2 class="font-bold text-[#111110] text-base">Pesan Terbaru dari Website</h2>
+                        <p class="text-xs text-[#52524e] mt-0.5">5 pesan terakhir dari formulir kontak</p>
                     </div>
-                    <a href="{{ route('admin.konsultasi') }}" class="text-xs font-bold text-orange-500 hover:text-orange-400 uppercase tracking-widest transition-colors">
-                        Lihat Semua
-                    </a>
+                    <a href="{{ route('admin.konsultasi') }}" class="font-mono-spec text-[11px] font-semibold text-[#e24e10] hover:underline uppercase tracking-wider">Semua &rarr;</a>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
-                        <tbody class="divide-y divide-white/[0.02]">
+                        <thead>
+                            <tr class="bg-[#f7f6f2] border-b border-[#dfddd6] font-mono-spec text-[10px] uppercase tracking-widest text-[#52524e]">
+                                <th class="py-3 px-6">Pengirim</th>
+                                <th class="py-3 px-4">Topik</th>
+                                <th class="py-3 px-4">Pesan</th>
+                                <th class="py-3 px-6 text-right">Waktu</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-[#eceae3] text-sm">
                             @forelse($pesanTerbaru as $psn)
-                            <tr class="hover:bg-white/[0.02] transition-colors group">
-                                <td class="py-5 px-8 w-16">
-                                    <div class="w-10 h-10 rounded-full bg-white/5 text-zinc-400 flex items-center justify-center font-bold font-jakarta text-sm border border-white/5 group-hover:border-orange-500/30 group-hover:text-orange-400 transition-colors">
-                                        {{ substr($psn->nama, 0, 1) }}
-                                    </div>
-                                </td>
-                                <td class="py-5 px-4 w-64">
-                                    <div class="font-medium text-white">{{ $psn->nama }}</div>
-                                    <div class="text-[11px] font-medium text-zinc-600 mt-1 tracking-wide">
-                                        {{ $psn->created_at ? date('d M Y - H:i', strtotime($psn->created_at)) : '-' }}
-                                    </div>
-                                </td>
-                                <td class="py-5 px-4 w-48">
-                                    <span class="text-zinc-300 text-[11px] border border-white/10 px-3 py-1 rounded-full">
-                                        {{ $psn->topik }}
-                                    </span>
-                                </td>
-                                <td class="py-5 px-8">
-                                    <p class="text-sm text-zinc-500 truncate max-w-md">
-                                        {{ $psn->pesan }}
-                                    </p>
-                                </td>
-                            </tr>
+                                <tr class="hover:bg-[#f7f6f2]/80 transition-colors">
+                                    <td class="py-3.5 px-6 font-bold text-[#111110] whitespace-nowrap">{{ $psn->nama }}</td>
+                                    <td class="py-3.5 px-4 whitespace-nowrap">
+                                        <span class="font-mono-spec text-[11px] px-2 py-0.5 border border-[#dfddd6] bg-[#f7f6f2] text-[#111110]">{{ $psn->topik ?? 'Umum' }}</span>
+                                    </td>
+                                    <td class="py-3.5 px-4 text-[#52524e] truncate max-w-md">{{ $psn->pesan }}</td>
+                                    <td class="py-3.5 px-6 text-right font-mono-spec text-xs text-[#52524e] whitespace-nowrap tabular-nums">
+                                        {{ $psn->created_at ? date('d M Y, H:i', strtotime($psn->created_at)) : '-' }}
+                                    </td>
+                                </tr>
                             @empty
-                            <tr>
-                                <td colspan="4" class="py-16 text-center">
-                                    <p class="text-zinc-600 font-medium">Belum ada aktivitas pesan tercatat.</p>
-                                </td>
-                            </tr>
+                                <tr>
+                                    <td colspan="4" class="py-12 text-center font-mono-spec text-xs text-[#7a7972] uppercase tracking-wider">Belum ada pesan masuk.</td>
+                                </tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -221,75 +161,37 @@
         </div>
     </main>
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script>
-        AOS.init({ once: true, offset: 10 });
+        function toggleAdminSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            const backdrop = document.getElementById('adminSidebarBackdrop');
+            if (!sidebar || !backdrop) return;
+            sidebar.classList.toggle('-translate-x-full');
+            backdrop.classList.toggle('hidden');
+        }
 
-        document.addEventListener('DOMContentLoaded', () => {
-            const links = document.querySelectorAll('aside a[href]');
-            links.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    const targetUrl = this.href;
-                    if (targetUrl && !targetUrl.includes('#')) {
-                        e.preventDefault(); 
-                        document.body.classList.add('page-leaving'); 
-                        setTimeout(() => { window.location.href = targetUrl; }, 400);
-                    }
-                });
-            });
-        });
+        const ctx = document.getElementById('chartBulan').getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 0, 260);
+        g.addColorStop(0, 'rgba(226, 78, 16, 0.18)');
+        g.addColorStop(1, 'rgba(226, 78, 16, 0.0)');
 
-        Chart.defaults.font.family = 'Inter';
-        Chart.defaults.color = '#52525b';
-
-        const ctxSumber = document.getElementById('chartSumber').getContext('2d');
-        new Chart(ctxSumber, {
-            type: 'doughnut',
-            data: {
-                labels: @json($labelSumber),
-                datasets: [{
-                    data: @json($dataSumber),
-                    backgroundColor: ['#f97316', '#fbbf24', '#f43f5e', '#10b981', '#6366f1'],
-                    borderWidth: 2,
-                    borderColor: '#09090b',
-                    hoverOffset: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '85%',
-                plugins: {
-                    legend: { 
-                        position: 'bottom', 
-                        labels: { padding: 20, usePointStyle: true, pointStyle: 'circle', font: { family: 'Plus Jakarta Sans', size: 11, weight: '600' }, color: '#a1a1aa' } 
-                    }
-                }
-            }
-        });
-
-        const ctxBulan = document.getElementById('chartBulan').getContext('2d');
-        const gradientBar = ctxBulan.createLinearGradient(0, 0, 0, 300);
-        gradientBar.addColorStop(0, 'rgba(249, 115, 22, 0.8)'); 
-        gradientBar.addColorStop(1, 'rgba(249, 115, 22, 0.05)'); 
-
-        new Chart(ctxBulan, {
+        new Chart(ctx, {
             type: 'line',
             data: {
-                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+                labels: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],
                 datasets: [{
-                    label: 'Kuesioner',
-                    data: @json($dataKuesionerBulanan),
-                    backgroundColor: gradientBar,
-                    borderColor: '#f97316',
+                    label: 'Pelanggan Baru',
+                    data: @json($dataPelangganBulanan ?? array_fill(0, 12, 0)),
+                    backgroundColor: g,
+                    borderColor: '#e24e10',
                     borderWidth: 2,
-                    pointBackgroundColor: '#09090b',
-                    pointBorderColor: '#f97316',
+                    pointBackgroundColor: '#ffffff',
+                    pointBorderColor: '#e24e10',
                     pointBorderWidth: 2,
-                    pointRadius: 4,
-                    pointHoverRadius: 6,
+                    pointRadius: 3.5,
+                    pointHoverRadius: 5.5,
                     fill: true,
-                    tension: 0.4
+                    tension: 0.25
                 }]
             },
             options: {
@@ -297,31 +199,11 @@
                 maintainAspectRatio: false,
                 plugins: {
                     legend: { display: false },
-                    tooltip: {
-                        backgroundColor: '#ffffff',
-                        titleColor: '#09090b',
-                        bodyColor: '#09090b',
-                        padding: 12,
-                        titleFont: { family: 'Plus Jakarta Sans', size: 13, weight: '700' },
-                        bodyFont: { family: 'Inter', size: 12, weight: '500' },
-                        cornerRadius: 8,
-                        displayColors: false,
-                        borderColor: 'rgba(0,0,0,0.1)',
-                        borderWidth: 1
-                    }
+                    tooltip: { backgroundColor: '#111110', bodyColor: '#ff834d', padding: 10, cornerRadius: 2, displayColors: false }
                 },
                 scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: { color: 'rgba(255,255,255,0.03)', drawBorder: false },
-                        border: { display: false },
-                        ticks: { stepSize: 1, padding: 10, font: { weight: '500' } }
-                    },
-                    x: {
-                        grid: { display: false, drawBorder: false },
-                        border: { display: false },
-                        ticks: { font: { family: 'Plus Jakarta Sans', weight: '600', size: 11 }, padding: 10 }
-                    }
+                    y: { beginAtZero: true, grid: { color: '#eceae3', drawBorder: false }, border: { display: false }, ticks: { stepSize: 1, font: { family: "'Geist Mono', monospace", size: 11 }, color: '#52524e' } },
+                    x: { grid: { display: false, drawBorder: false }, border: { display: false }, ticks: { font: { family: "'Geist Mono', monospace", size: 11 }, color: '#52524e' } }
                 }
             }
         });

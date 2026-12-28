@@ -109,9 +109,11 @@
             <a href="{{ route('admin.pelanggan') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.pelanggan') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
                 <i class="fa-solid fa-users w-5 text-center"></i> Pelanggan
             </a>
+            {{-- [DINONAKTIFKAN] Menu Kuesioner dihilangkan
             <a href="{{ route('admin.kuesioner') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.kuesioner') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
                 <i class="fa-solid fa-clipboard-question w-5 text-center"></i> Kuesioner
             </a>
+            --}}
             <a href="{{ route('admin.konsultasi') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.konsultasi') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
                 <i class="fa-solid fa-envelope-open-text w-5 text-center"></i> Pesan Masuk
             </a>
@@ -122,13 +124,15 @@
                 <i class="fa-solid fa-box-open w-5 text-center"></i> Katalog Produk
             </a>
             
+            {{-- [DINONAKTIFKAN] Menu Algoritma K-Means & AHP dihilangkan
             <p class="px-4 text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-3 mt-8" style="font-family: 'Plus Jakarta Sans', sans-serif;">Algoritma & Analisis</p>
             <a href="{{ route('admin.kmeans') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.kmeans') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
-                <i class="fa-solid fa-chart-pie w-5 text-center"></i> Engine K-Means
+                <i class="fa-solid fa-chart-pie w-5 text-center"></i>  K-Means
             </a>
             <a href="{{ route('admin.ahp') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.ahp') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
-                <i class="fa-solid fa-scale-balanced w-5 text-center"></i> Engine AHP
+                <i class="fa-solid fa-scale-balanced w-5 text-center"></i>  AHP
             </a>
+            --}}
         </div>
 
         <div class="p-5 border-t border-white/5">

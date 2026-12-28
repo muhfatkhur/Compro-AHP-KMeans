@@ -179,9 +179,9 @@ class SpkController extends Controller
             return redirect()->route('admin.ahp')->with('error', 'Data alternatif kosong. Komputasi matriks AHP dibatalkan.');
         }
 
-        $bobotPengeluaran = 0.50;
+        $bobotPengeluaran = 0.2;
         $bobotKepuasan = 0.30;
-        $bobotFrekuensi = 0.20;
+        $bobotFrekuensi = 0.5;
 
         DB::beginTransaction();
         try {
