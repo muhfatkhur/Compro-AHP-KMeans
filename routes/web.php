@@ -72,6 +72,7 @@ Route::prefix('admin')->group(function () {
     Route::get('/produk', [ProdukController::class, 'produk'])->name('admin.produk');
     Route::post('/produk', [ProdukController::class, 'store'])->name('admin.produk.store');
     Route::put('/produk/{id}', [ProdukController::class, 'update'])->name('admin.produk.update');
+    Route::patch('/produk/{id}/unggulan', [ProdukController::class, 'toggleUnggulan'])->name('admin.produk.unggulan');
     Route::post('/kategori', [ProdukController::class, 'storeKategori'])->name('admin.kategori.store');
     Route::delete('/produk/{id}', [ProdukController::class, 'destroy'])->name('admin.produk.destroy'); 
     

@@ -16,7 +16,11 @@ class HomeController extends Controller
     public function beranda(): View
     {
         $dataLayanan = Layanan::orderBy('id', 'desc')->get();
-        $dataProduk = Penjualan::with('kategori')->orderBy('id', 'desc')->get();
+        $produkQuery = Penjualan::with('kategori');
+        if (\Illuminate\Support\Facades\Schema::hasColumn('penjualan', 'is_unggulan')) {
+            $produkQuery->orderByDesc('is_unggulan');
+        }
+        $dataProduk = $produkQuery->orderBy('id', 'desc')->get();
         $dataKategori = Kategori::orderBy('nama_kategori', 'asc')->get();
         return view('beranda', compact('dataLayanan', 'dataProduk', 'dataKategori'));
     }
@@ -29,7 +33,11 @@ class HomeController extends Controller
 
     public function produk(): View
     {
-        $dataProduk = Penjualan::with('kategori')->orderBy('id', 'desc')->get();
+        $produkQuery = Penjualan::with('kategori');
+        if (\Illuminate\Support\Facades\Schema::hasColumn('penjualan', 'is_unggulan')) {
+            $produkQuery->orderByDesc('is_unggulan');
+        }
+        $dataProduk = $produkQuery->orderBy('id', 'desc')->get();
         $dataKategori = Kategori::orderBy('nama_kategori', 'asc')->get();
         
         return view('produk', compact('dataProduk', 'dataKategori'));

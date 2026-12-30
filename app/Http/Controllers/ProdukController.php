@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Penjualan;
 use App\Models\Kategori;
@@ -16,10 +17,15 @@ class ProdukController extends Controller
             return redirect()->route('admin.login');
         }
 
-        $dataProduk = Penjualan::with('kategori')->orderBy('id', 'desc')->get();
+        $hasUnggulan = Schema::hasColumn('penjualan', 'is_unggulan');
+        $query = Penjualan::with('kategori');
+        if ($hasUnggulan) {
+            $query->orderByDesc('is_unggulan');
+        }
+        $dataProduk = $query->orderBy('id', 'desc')->get();
         $dataKategori = Kategori::orderBy('nama_kategori', 'asc')->get();
 
-        return view('admin.produk', compact('dataProduk', 'dataKategori'));
+        return view('admin.produk', compact('dataProduk', 'dataKategori', 'hasUnggulan'));
     }
 
     public function storeKategori(Request $request)
@@ -63,7 +69,7 @@ class ProdukController extends Controller
             $gambarPath = $request->file('gambar')->store('produk', 'public');
         }
 
-        Penjualan::create([
+        $payload = [
             'nama_produk' => trim($request->nama_produk),
             'kategori_id' => $request->kategori_id,
             'harga' => (int) $request->harga,
@@ -74,7 +80,13 @@ class ProdukController extends Controller
             'ukuran_roll' => filled($request->ukuran_roll) ? trim($request->ukuran_roll) : null,
             'dimensi' => filled($request->dimensi) ? trim($request->dimensi) : null,
             'gambar' => $gambarPath
-        ]);
+        ];
+
+        if (Schema::hasColumn('penjualan', 'is_unggulan')) {
+            $payload['is_unggulan'] = $request->boolean('is_unggulan');
+        }
+
+        Penjualan::create($payload);
 
         return redirect()->route('admin.produk')->with('success', 'Produk berhasil ditambahkan.');
     }
@@ -112,7 +124,7 @@ class ProdukController extends Controller
             $gambarPath = $request->file('gambar')->store('produk', 'public');
         }
 
-        $produk->update([
+        $payload = [
             'nama_produk' => trim($request->nama_produk),
             'kategori_id' => $request->kategori_id,
             'harga' => (int) $request->harga,
@@ -123,9 +135,40 @@ class ProdukController extends Controller
             'ukuran_roll' => filled($request->ukuran_roll) ? trim($request->ukuran_roll) : null,
             'dimensi' => filled($request->dimensi) ? trim($request->dimensi) : null,
             'gambar' => $gambarPath
-        ]);
+        ];
+
+        if (Schema::hasColumn('penjualan', 'is_unggulan')) {
+            $payload['is_unggulan'] = $request->boolean('is_unggulan');
+        }
+
+        $produk->update($payload);
 
         return redirect()->route('admin.produk')->with('success', 'Data produk berhasil diperbarui.');
+    }
+
+    public function toggleUnggulan($id)
+    {
+        if (!Auth::check()) {
+            return redirect()->route('admin.login');
+        }
+
+        if (!Schema::hasColumn('penjualan', 'is_unggulan')) {
+            return redirect()->route('admin.produk')->with('success', 'Kolom is_unggulan belum tersedia di database.');
+        }
+
+        $produk = Penjualan::find($id);
+        if (!$produk) {
+            return redirect()->route('admin.produk');
+        }
+
+        $next = !(bool) $produk->is_unggulan;
+        $produk->update(['is_unggulan' => $next]);
+
+        $msg = $next
+            ? '"' . $produk->nama_produk . '" ditandai sebagai Produk Unggulan.'
+            : '"' . $produk->nama_produk . '" dilepas dari Produk Unggulan.';
+
+        return redirect()->route('admin.produk')->with('success', $msg);
     }
 
     public function destroy($id)

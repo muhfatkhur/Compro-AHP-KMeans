@@ -18,8 +18,13 @@ class Penjualan extends Model
         'material',
         'ukuran_roll',
         'dimensi',
+        'is_unggulan',
         'harga',
         'gambar'
+    ];
+
+    protected $casts = [
+        'is_unggulan' => 'boolean',
     ];
 
     public function kategori(): BelongsTo

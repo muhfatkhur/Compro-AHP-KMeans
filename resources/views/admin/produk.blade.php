@@ -72,9 +72,17 @@
                                 </td>
                                 <td class="py-3.5 px-4">
                                     <div class="font-semibold text-ink">{{ $p->nama_produk }}</div>
-                                    <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded bg-brand-tint border border-[#FED7AA] text-[11px] font-medium text-brand-ink">
-                                        {{ $p->kategori->nama_kategori ?? 'Tanpa Kategori' }}
-                                    </span>
+                                    <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded bg-brand-tint border border-[#FED7AA] text-[11px] font-medium text-brand-ink">
+                                            {{ $p->kategori->nama_kategori ?? 'Tanpa Kategori' }}
+                                        </span>
+                                        @if(($hasUnggulan ?? false) && $p->is_unggulan)
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-brand text-[#111110] text-[11px] font-bold">
+                                                <i class="fa-solid fa-star text-[9px]" aria-hidden="true"></i>
+                                                Unggulan
+                                            </span>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td class="py-3.5 px-4 whitespace-nowrap">
                                     <span class="font-mono text-sm font-semibold text-ink tabular-nums">
@@ -96,6 +104,18 @@
                                 </td>
                                 <td class="py-3.5 px-4 sm:px-5">
                                     <div class="flex items-center justify-center gap-1.5">
+                                        @if($hasUnggulan ?? false)
+                                            <form action="{{ route('admin.produk.unggulan', $p->id) }}" method="POST" class="inline-block">
+                                                @csrf
+                                                @method('PATCH')
+                                                <button type="submit"
+                                                        aria-label="{{ $p->is_unggulan ? 'Lepas unggulan ' . $p->nama_produk : 'Jadikan unggulan ' . $p->nama_produk }}"
+                                                        title="{{ $p->is_unggulan ? 'Lepas dari Unggulan' : 'Jadikan Produk Unggulan' }}"
+                                                        class="w-9 h-9 rounded-lg border flex items-center justify-center transition-colors {{ $p->is_unggulan ? 'border-brand bg-brand text-[#111110]' : 'border-line bg-white text-muted hover:border-brand hover:bg-brand-tint hover:text-brand-ink' }}">
+                                                    <i class="{{ $p->is_unggulan ? 'fa-solid' : 'fa-regular' }} fa-star text-xs" aria-hidden="true"></i>
+                                                </button>
+                                            </form>
+                                        @endif
                                         <button type="button"
                                                 onclick="openAdminModal('modalEdit{{ $p->id }}')"
                                                 aria-label="Edit produk {{ $p->nama_produk }}"
@@ -198,6 +218,12 @@
                         <label for="tambah-deskripsi" class="block text-xs font-semibold text-ink mb-1.5">Deskripsi</label>
                         <textarea id="tambah-deskripsi" name="deskripsi" required rows="3" placeholder="Jelaskan kegunaan dan keunggulan mesin…" class="w-full p-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors resize-none"></textarea>
                     </div>
+                    @if($hasUnggulan ?? false)
+                        <label class="flex items-center gap-2.5 p-3 rounded-lg border border-line bg-[#FAFAF9] cursor-pointer hover:border-brand transition-colors">
+                            <input type="checkbox" name="is_unggulan" value="1" class="w-4 h-4 accent-[#FE7F0C] rounded">
+                            <span class="text-sm font-medium text-ink">Tampilkan sebagai Produk Unggulan di Beranda</span>
+                        </label>
+                    @endif
                     <div>
                         <label for="tambah-gambar" class="block text-xs font-semibold text-ink mb-1.5">Foto Produk (Opsional)</label>
                         <div id="produk-preview-wrap-tambah" class="hidden mb-2.5 w-28 h-28 rounded-lg overflow-hidden bg-paper border border-line">
@@ -304,6 +330,12 @@
                             <label for="edit-desk-{{ $p->id }}" class="block text-xs font-semibold text-ink mb-1.5">Deskripsi</label>
                             <textarea id="edit-desk-{{ $p->id }}" name="deskripsi" required rows="3" class="w-full p-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink focus:border-brand-ink transition-colors resize-none">{{ $p->deskripsi }}</textarea>
                         </div>
+                        @if($hasUnggulan ?? false)
+                            <label class="flex items-center gap-2.5 p-3 rounded-lg border border-line bg-[#FAFAF9] cursor-pointer hover:border-brand transition-colors">
+                                <input type="checkbox" name="is_unggulan" value="1" {{ $p->is_unggulan ? 'checked' : '' }} class="w-4 h-4 accent-[#FE7F0C] rounded">
+                                <span class="text-sm font-medium text-ink">Tampilkan sebagai Produk Unggulan di Beranda</span>
+                            </label>
+                        @endif
                         <div>
                             <label for="edit-gambar-{{ $p->id }}" class="block text-xs font-semibold text-ink mb-1.5">Perbarui Foto (Opsional)</label>
                             <div id="produk-preview-wrap-edit-{{ $p->id }}" class="{{ $p->gambar ? '' : 'hidden' }} mb-2.5 flex items-center gap-3">
