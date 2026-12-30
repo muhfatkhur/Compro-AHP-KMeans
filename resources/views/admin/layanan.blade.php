@@ -1,297 +1,234 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Master Layanan</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    @include('partials.fonts')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    
-    <style>
-        body { 
-            font-family: var(--font-geist-sans); 
-            background-color: #000000; 
-        }
-        .font-jakarta { font-family: var(--font-outfit); }
-        
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 10px; }
+@extends('admin.layout')
 
-        body { animation: enterPage 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
-        @keyframes enterPage { 0% { opacity: 0; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1); } }
-        body.page-leaving { opacity: 0; transform: scale(0.98); transition: all 0.4s ease; }
+@section('title', 'Master Layanan')
+@section('page_title', 'Master Layanan')
+@section('page_subtitle', 'Kelola jenis servis yang ditawarkan bengkel kepada pelanggan.')
 
-        .ultra-card {
-            background: #09090b;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
-        }
+@section('header_actions')
+    <button type="button"
+            onclick="openAdminModal('modalTambah')"
+            class="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 sm:px-4 rounded-lg bg-brand hover:bg-brand-hover text-ink text-xs font-bold transition-colors">
+        <i class="fa-solid fa-plus text-[11px]" aria-hidden="true"></i>
+        <span>Tambah Layanan</span>
+    </button>
+@endsection
 
-        .input-dark {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            transition: all 0.3s ease;
-        }
-        .input-dark:focus {
-            border-color: #f97316;
-            box-shadow: 0 0 10px rgba(249, 115, 22, 0.2);
-            outline: none;
-        }
-        
-        input[type="file"]::file-selector-button {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: #a1a1aa;
-            padding: 8px 16px;
-            border-radius: 8px;
-            margin-right: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-family: var(--font-outfit);
-            font-weight: 600;
-        }
-        input[type="file"]::file-selector-button:hover {
-            background: rgba(249, 115, 22, 0.1);
-            color: #f97316;
-            border-color: rgba(249, 115, 22, 0.3);
-        }
+@section('content')
+    <div class="space-y-4">
+        <div class="relative w-full sm:max-w-xs">
+            <label for="inputCariLayanan" class="sr-only">Cari layanan</label>
+            <i class="fa-solid fa-magnifying-glass text-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+            <input id="inputCariLayanan"
+                   type="search"
+                   oninput="filterAdminTable('inputCariLayanan', 'tbodyLayanan')"
+                   placeholder="Cari layanan…"
+                   class="w-full h-10 pl-9 pr-3.5 rounded-lg bg-surface border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
+        </div>
 
-        .modal-overlay {
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease-in-out;
-            backdrop-filter: blur(5px);
-        }
-        .modal-overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
-        .modal-content {
-            transform: scale(0.95) translateY(20px);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .modal-overlay.active .modal-content {
-            transform: scale(1) translateY(0);
-        }
-    </style>
-</head>
-<body class="flex h-screen overflow-hidden text-zinc-400 relative">
-
-    @include('admin.sidebar')
-
-    <main class="flex-1 flex flex-col h-screen overflow-hidden relative z-10">
-        <div class="absolute top-0 right-1/4 w-[600px] h-[300px] bg-orange-500/10 blur-[150px] rounded-full pointer-events-none z-0"></div>
-
-        <header class="pt-10 px-10 pb-6 flex justify-between items-end flex-shrink-0 relative z-10 border-b border-white/[0.02] bg-transparent">
-            <div data-aos="fade-right" data-aos-duration="800">
-                <h2 class="text-3xl font-extrabold font-jakarta text-white tracking-tight">Master Layanan</h2>
-                <p class="text-zinc-500 text-sm mt-1.5 font-medium">Kelola jenis servis yang ditawarkan bengkel ke pelanggan.</p>
-            </div>
-            <div data-aos="fade-left" data-aos-duration="800" class="flex items-center gap-4">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"></i>
-                    <input type="text" id="inputCariLayanan" onkeyup="cariLive()" placeholder="Cari layanan..." class="pl-10 pr-4 py-2.5 rounded-full input-dark w-64 text-sm font-jakarta focus:outline-none">
-                </div>
-                <button onclick="toggleModal('modalTambah')" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all flex items-center gap-2 transform hover:scale-105">
-                    <i class="fa-solid fa-plus"></i> Tambah Layanan
-                </button>
-            </div>
-        </header>
-
-        <div class="flex-1 overflow-y-auto px-10 pb-10 mt-6 relative z-10">
-            
-            @if(session('success'))
-            <div class="mb-6 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-6 py-4 rounded-xl flex items-center gap-3 font-jakarta font-semibold shadow-lg">
-                <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
-            </div>
-            @endif
-
-            <div data-aos="fade-up" class="ultra-card overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-white/[0.02] border-b border-white/[0.05]">
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest w-16 text-center">ID</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest w-32">Visual</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest w-64">Nama Layanan</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest">Deskripsi Operasional</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest text-center w-32">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelTargetPencarian" class="divide-y divide-white/[0.02]">
-                            
-                            @forelse($dataLayanan as $index => $l)
-                            <tr class="hover:bg-white/[0.02] transition-colors group">
-                                <td class="py-5 px-6 text-sm font-medium text-zinc-500 text-center">#{{ $l->id }}</td>
-                                <td class="py-5 px-6">
-                                    <div class="w-20 h-14 bg-white/5 rounded-lg overflow-hidden border border-white/10 flex items-center justify-center">
+        <section class="bg-surface border border-line rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#FAFAF9] border-b border-line text-xs font-semibold text-muted">
+                            <th class="py-3 px-4 sm:px-5 w-16 text-center whitespace-nowrap">ID</th>
+                            <th class="py-3 px-4 w-28 whitespace-nowrap">Foto</th>
+                            <th class="py-3 px-4 min-w-[180px]">Nama Layanan</th>
+                            <th class="py-3 px-4 min-w-[240px]">Deskripsi</th>
+                            <th class="py-3 px-4 sm:px-5 w-28 text-center whitespace-nowrap">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyLayanan" class="divide-y divide-line text-sm">
+                        @forelse($dataLayanan as $l)
+                            <tr data-search-row class="hover:bg-[#FAFAF9] transition-colors">
+                                <td class="py-3.5 px-4 sm:px-5 text-center font-mono text-xs text-muted tabular-nums">#{{ $l->id }}</td>
+                                <td class="py-3.5 px-4">
+                                    <div class="w-20 h-14 rounded-lg overflow-hidden bg-paper border border-line flex items-center justify-center">
                                         @if($l->gambar)
-                                            <img src="{{ asset('storage/' . $l->gambar) }}" class="w-full h-full object-cover">
+                                            <img src="{{ asset('storage/' . $l->gambar) }}"
+                                                 alt="{{ $l->nama_layanan }}"
+                                                 width="80"
+                                                 height="56"
+                                                 loading="lazy"
+                                                 class="w-full h-full object-cover">
                                         @else
-                                            <i class="fa-regular fa-image text-zinc-600 text-xl"></i>
+                                            <i class="fa-regular fa-image text-[#A8A29E] text-lg" aria-hidden="true"></i>
                                         @endif
                                     </div>
                                 </td>
-                                <td class="py-5 px-6">
-                                    <div class="font-bold text-white text-base tracking-wide">{{ $l->nama_layanan }}</div>
-                                    <div class="text-[10px] font-bold text-zinc-500 mt-1 uppercase tracking-wider">KODE: SRV-0{{ $l->id }}</div>
+                                <td class="py-3.5 px-4">
+                                    <div class="font-semibold text-ink">{{ $l->nama_layanan }}</div>
+                                    <div class="font-mono text-[11px] text-muted mt-0.5 tabular-nums">SRV-{{ str_pad((string) $l->id, 2, '0', STR_PAD_LEFT) }}</div>
                                 </td>
-                                <td class="py-5 px-6">
-                                    <p class="text-sm text-zinc-400 font-medium leading-relaxed line-clamp-2 max-w-lg">
-                                        {{ $l->deskripsi }}
-                                    </p>
+                                <td class="py-3.5 px-4 text-muted leading-relaxed">
+                                    <p class="line-clamp-2 max-w-lg">{{ $l->deskripsi }}</p>
                                 </td>
-                                <td class="py-5 px-6 flex justify-center gap-2 items-center h-full mt-2">
-                                    <button onclick="toggleModal('modalEdit{{ $l->id }}')" class="w-9 h-9 rounded-lg bg-white/5 text-zinc-400 hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 border border-transparent flex items-center justify-center transition-all" title="Edit">
-                                        <i class="fa-solid fa-pen text-sm"></i>
-                                    </button>
-                                    
-                                    <form action="{{ route('admin.layanan.destroy', $l->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Layanan ini akan dihapus dari sistem. Lanjutkan?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="w-9 h-9 rounded-lg bg-white/5 text-zinc-400 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 border border-transparent flex items-center justify-center transition-all" title="Hapus">
-                                            <i class="fa-solid fa-trash text-sm"></i>
+                                <td class="py-3.5 px-4 sm:px-5">
+                                    <div class="flex items-center justify-center gap-1.5">
+                                        <button type="button"
+                                                onclick="openAdminModal('modalEdit{{ $l->id }}')"
+                                                aria-label="Edit layanan {{ $l->nama_layanan }}"
+                                                class="w-9 h-9 rounded-lg border border-line bg-white text-graphite hover:border-brand hover:bg-brand-tint hover:text-brand-ink flex items-center justify-center transition-colors">
+                                            <i class="fa-solid fa-pen text-xs" aria-hidden="true"></i>
                                         </button>
-                                    </form>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="5" class="py-20 text-center">
-                                    <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 text-zinc-600 text-2xl border border-white/5">
-                                        <i class="fa-solid fa-screwdriver-wrench"></i>
+                                        <button type="button"
+                                                onclick="openAdminModal('modalHapusLayanan{{ $l->id }}')"
+                                                aria-label="Hapus layanan {{ $l->nama_layanan }}"
+                                                class="w-9 h-9 rounded-lg border border-line bg-white text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-700 flex items-center justify-center transition-colors">
+                                            <i class="fa-solid fa-trash text-xs" aria-hidden="true"></i>
+                                        </button>
                                     </div>
-                                    <p class="font-jakarta font-bold text-white text-lg">Katalog Layanan Kosong</p>
-                                    <p class="text-sm text-zinc-500 mt-1">Sistem belum merekam jenis layanan yang tersedia.</p>
                                 </td>
                             </tr>
-                            @endforelse
-
-                        </tbody>
-                    </table>
-                </div>
-                
-                <div class="p-5 border-t border-white/[0.05] flex justify-between items-center text-sm text-zinc-500 bg-white/[0.01]">
-                    <span>Total layanan terdaftar: <b class="text-white font-jakarta">{{ count($dataLayanan) }}</b></span>
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="py-16 text-center">
+                                    <div class="w-12 h-12 rounded-full bg-paper border border-line flex items-center justify-center mx-auto mb-3 text-muted">
+                                        <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+                                    </div>
+                                    <p class="font-display font-bold text-ink">Belum ada layanan</p>
+                                    <p class="text-sm text-muted mt-1">Tambahkan jenis layanan servis pertama Anda.</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                        <tr data-search-empty class="hidden">
+                            <td colspan="5" class="py-10 text-center text-sm text-muted">Tidak ada layanan yang cocok dengan pencarian.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
+            <div class="px-5 py-3.5 border-t border-line bg-[#FAFAF9] text-xs text-muted tabular-nums">
+                Total layanan terdaftar: <strong class="text-ink">{{ count($dataLayanan) }}</strong>
+            </div>
+        </section>
+    </div>
+@endsection
 
+@section('modals')
+    <div id="modalTambah" class="admin-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modalTambahLayananTitle" aria-hidden="true">
+        <div class="admin-modal-panel bg-surface border border-line rounded-xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 border-b border-line flex items-center justify-between bg-[#FAFAF9] shrink-0">
+                <h2 id="modalTambahLayananTitle" class="font-display font-bold text-ink text-lg">Tambah Layanan Baru</h2>
+                <button type="button" onclick="closeAdminModal('modalTambah')" aria-label="Tutup modal" class="w-9 h-9 rounded-lg text-muted hover:bg-paper hover:text-ink flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </div>
+            <form action="{{ route('admin.layanan.store') }}" method="POST" enctype="multipart/form-data" class="flex flex-col min-h-0 flex-1">
+                @csrf
+                <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                    <div>
+                        <label for="tambah-layanan-nama" class="block text-xs font-semibold text-ink mb-1.5">Nama Layanan</label>
+                        <input id="tambah-layanan-nama" type="text" name="nama_layanan" required placeholder="Contoh: Servis Rutin…" class="w-full h-10 px-3.5 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
+                    </div>
+                    <div>
+                        <label for="tambah-layanan-desk" class="block text-xs font-semibold text-ink mb-1.5">Deskripsi Pengerjaan</label>
+                        <textarea id="tambah-layanan-desk" name="deskripsi" required rows="4" placeholder="Jelaskan cakupan servis…" class="w-full p-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors resize-none"></textarea>
+                    </div>
+                    <div>
+                        <label for="tambah-layanan-gambar" class="block text-xs font-semibold text-ink mb-1.5">Foto Layanan (Opsional)</label>
+                        <div id="preview-wrap-tambah" class="hidden mb-2.5 w-32 h-24 rounded-lg overflow-hidden bg-paper border border-line">
+                            <img id="preview-img-tambah" src="" alt="Preview foto layanan baru" width="128" height="96" class="w-full h-full object-cover">
+                        </div>
+                        <input id="tambah-layanan-gambar"
+                               type="file"
+                               name="gambar"
+                               accept="image/*"
+                               onchange="previewLayananImage(this, 'preview-img-tambah', 'preview-wrap-tambah')"
+                               class="w-full text-sm text-muted">
+                    </div>
+                </div>
+                <div class="px-5 sm:px-6 py-4 border-t border-line bg-[#FAFAF9] flex justify-end gap-2.5 shrink-0">
+                    <button type="button" onclick="closeAdminModal('modalTambah')" class="h-10 px-4 rounded-lg border border-line bg-white hover:bg-paper text-ink text-sm font-medium transition-colors">Batal</button>
+                    <button type="submit" class="h-10 px-5 rounded-lg bg-brand hover:bg-brand-hover text-ink text-sm font-bold transition-colors">Simpan Layanan</button>
+                </div>
+            </form>
         </div>
-    </main>
+    </div>
 
     @foreach($dataLayanan as $l)
-    <div id="modalEdit{{ $l->id }}" class="fixed inset-0 z-[100] flex items-center justify-center modal-overlay bg-black/80 p-4">
-        <div class="bg-[#09090b] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl modal-content flex flex-col max-h-[90vh] overflow-hidden">
-            <form action="{{ route('admin.layanan.update', $l->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col h-full w-full">
-                @csrf
-                @method('PUT')
-                <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/[0.02] flex-shrink-0">
-                    <h3 class="font-jakarta font-bold text-white text-lg">Modifikasi Layanan</h3>
-                    <button type="button" onclick="toggleModal('modalEdit{{ $l->id }}')" class="text-zinc-500 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
+        <div id="modalEdit{{ $l->id }}" class="admin-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modalEditLayananTitle{{ $l->id }}" aria-hidden="true">
+            <div class="admin-modal-panel bg-surface border border-line rounded-xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+                <div class="px-5 sm:px-6 py-4 border-b border-line flex items-center justify-between bg-[#FAFAF9] shrink-0">
+                    <h2 id="modalEditLayananTitle{{ $l->id }}" class="font-display font-bold text-ink text-lg">Edit Layanan</h2>
+                    <button type="button" onclick="closeAdminModal('modalEdit{{ $l->id }}')" aria-label="Tutup modal" class="w-9 h-9 rounded-lg text-muted hover:bg-paper hover:text-ink flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
                 </div>
-                <div class="p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Nama Layanan</label>
-                        <input type="text" name="nama_layanan" value="{{ $l->nama_layanan }}" required class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
+                <form action="{{ route('admin.layanan.update', $l->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col min-h-0 flex-1">
+                    @csrf
+                    @method('PUT')
+                    <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                        <div>
+                            <label for="edit-layanan-nama-{{ $l->id }}" class="block text-xs font-semibold text-ink mb-1.5">Nama Layanan</label>
+                            <input id="edit-layanan-nama-{{ $l->id }}" type="text" name="nama_layanan" value="{{ $l->nama_layanan }}" required class="w-full h-10 px-3.5 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink focus:border-brand-ink transition-colors">
+                        </div>
+                        <div>
+                            <label for="edit-layanan-desk-{{ $l->id }}" class="block text-xs font-semibold text-ink mb-1.5">Deskripsi Pengerjaan</label>
+                            <textarea id="edit-layanan-desk-{{ $l->id }}" name="deskripsi" required rows="4" class="w-full p-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink focus:border-brand-ink transition-colors resize-none">{{ $l->deskripsi }}</textarea>
+                        </div>
+                        <div>
+                            <label for="edit-layanan-gambar-{{ $l->id }}" class="block text-xs font-semibold text-ink mb-1.5">Perbarui Foto (Opsional)</label>
+                            <div id="preview-wrap-edit-{{ $l->id }}" class="{{ $l->gambar ? '' : 'hidden' }} mb-2.5 flex items-center gap-3">
+                                <div class="w-28 h-20 rounded-lg overflow-hidden bg-paper border border-line shrink-0">
+                                    <img id="preview-img-edit-{{ $l->id }}"
+                                         src="{{ $l->gambar ? asset('storage/' . $l->gambar) : '' }}"
+                                         alt="Foto layanan {{ $l->nama_layanan }}"
+                                         width="112"
+                                         height="80"
+                                         class="w-full h-full object-cover">
+                                </div>
+                                <p id="preview-note-edit-{{ $l->id }}" class="text-xs text-muted">Foto saat ini. Pilih file baru jika ingin mengganti.</p>
+                            </div>
+                            <input id="edit-layanan-gambar-{{ $l->id }}"
+                                   type="file"
+                                   name="gambar"
+                                   accept="image/*"
+                                   onchange="previewLayananImage(this, 'preview-img-edit-{{ $l->id }}', 'preview-wrap-edit-{{ $l->id }}', 'preview-note-edit-{{ $l->id }}')"
+                                   class="w-full text-sm text-muted">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Deskripsi Detail</label>
-                        <textarea name="deskripsi" required rows="5" class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm resize-none">{{ $l->deskripsi }}</textarea>
+                    <div class="px-5 sm:px-6 py-4 border-t border-line bg-[#FAFAF9] flex justify-end gap-2.5 shrink-0">
+                        <button type="button" onclick="closeAdminModal('modalEdit{{ $l->id }}')" class="h-10 px-4 rounded-lg border border-line bg-white hover:bg-paper text-ink text-sm font-medium transition-colors">Batal</button>
+                        <button type="submit" class="h-10 px-5 rounded-lg bg-brand hover:bg-brand-hover text-ink text-sm font-bold transition-colors">Simpan Perubahan</button>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Perbarui Visual (Opsional)</label>
-                        <input type="file" name="gambar" accept="image/*" class="w-full text-sm text-zinc-400">
-                        @if($l->gambar)
-                            <p class="text-xs text-orange-400 mt-2 font-medium"><i class="fa-solid fa-circle-info"></i> Kosongkan jika tidak ingin mengubah gambar saat ini.</p>
-                        @endif
-                    </div>
-                </div>
-                <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-3 bg-white/[0.02] flex-shrink-0">
-                    <button type="button" onclick="toggleModal('modalEdit{{ $l->id }}')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-zinc-400 hover:bg-white/5 transition-colors">Batal</button>
-                    <button type="submit" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all">Simpan Perubahan</button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
-    </div>
+
+        <div id="modalHapusLayanan{{ $l->id }}" class="admin-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modalHapusLayananTitle{{ $l->id }}" aria-hidden="true">
+            <div class="admin-modal-panel bg-surface border border-line rounded-xl w-full max-w-sm shadow-xl overflow-hidden">
+                <div class="p-6 text-center">
+                    <div class="w-12 h-12 rounded-full bg-red-50 border border-red-200 text-red-700 flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    </div>
+                    <h2 id="modalHapusLayananTitle{{ $l->id }}" class="font-display font-bold text-ink text-lg">Hapus Layanan?</h2>
+                    <p class="text-sm text-muted mt-2">
+                        Layanan <strong class="text-ink">{{ $l->nama_layanan }}</strong> akan dihapus permanen.
+                    </p>
+                </div>
+                <div class="px-5 py-4 border-t border-line bg-[#FAFAF9] flex gap-2.5">
+                    <button type="button" onclick="closeAdminModal('modalHapusLayanan{{ $l->id }}')" class="flex-1 h-10 rounded-lg border border-line bg-white hover:bg-paper text-ink text-sm font-medium transition-colors">Batal</button>
+                    <form action="{{ route('admin.layanan.destroy', $l->id) }}" method="POST" class="flex-1">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="w-full h-10 rounded-lg bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition-colors">Hapus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     @endforeach
+@endsection
 
-    <div id="modalTambah" class="fixed inset-0 z-[100] flex items-center justify-center modal-overlay bg-black/80 p-4">
-        <div class="bg-[#09090b] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl modal-content flex flex-col max-h-[90vh] overflow-hidden">
-            <form action="{{ route('admin.layanan.store') }}" method="POST" enctype="multipart/form-data" class="flex flex-col h-full w-full">
-                @csrf
-                <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/[0.02] flex-shrink-0">
-                    <h3 class="font-jakarta font-bold text-white text-lg">Tambah Layanan Bengkel</h3>
-                    <button type="button" onclick="toggleModal('modalTambah')" class="text-zinc-500 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
-                </div>
-                <div class="p-6 space-y-4 overflow-y-auto flex-1 min-h-0">
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Nama Layanan</label>
-                        <input type="text" name="nama_layanan" required placeholder="Contoh: Servis Rutin" class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Deskripsi Detail</label>
-                        <textarea name="deskripsi" required rows="5" placeholder="Jelaskan detail pengerjaan..." class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm resize-none"></textarea>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Visual Pendukung (Opsional)</label>
-                        <input type="file" name="gambar" accept="image/*" class="w-full text-sm text-zinc-400">
-                    </div>
-                </div>
-                <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-3 bg-white/[0.02] flex-shrink-0">
-                    <button type="button" onclick="toggleModal('modalTambah')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-zinc-400 hover:bg-white/5 transition-colors">Batal</button>
-                    <button type="submit" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all">Simpan Data</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+@push('scripts')
     <script>
-        AOS.init({ once: true, offset: 20 });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const links = document.querySelectorAll('aside a[href]');
-            links.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    const targetUrl = this.href;
-                    if (targetUrl && !targetUrl.includes('#') && !this.hasAttribute('onclick')) {
-                        e.preventDefault(); 
-                        document.body.classList.add('page-leaving'); 
-                        setTimeout(() => { window.location.href = targetUrl; }, 300);
-                    }
-                });
-            });
-        });
-
-        function toggleModal(modalID) {
-            const modal = document.getElementById(modalID);
-            modal.classList.toggle('active');
-        }
-        
-        function cariLive() {
-            let input = document.getElementById("inputCariLayanan");
-            let filter = input.value.toLowerCase();
-            let tbody = document.getElementById("tabelTargetPencarian");
-            let tr = tbody.getElementsByTagName("tr");
-
-            for (let i = 0; i < tr.length; i++) {
-                if (tr[i].getElementsByTagName("td").length === 1) {
-                    continue;
-                }
-                let rowText = tr[i].textContent || tr[i].innerText;
-                if (rowText.toLowerCase().indexOf(filter) > -1) {
-                    tr[i].style.display = "";
-                } else {
-                    tr[i].style.display = "none";
-                }
-            }
+        function previewLayananImage(input, imgId, wrapId, noteId) {
+            const img = document.getElementById(imgId);
+            const wrap = document.getElementById(wrapId);
+            const note = noteId ? document.getElementById(noteId) : null;
+            if (!img || !wrap || !input.files || !input.files[0]) return;
+            const url = URL.createObjectURL(input.files[0]);
+            img.src = url;
+            wrap.classList.remove('hidden');
+            if (note) note.textContent = 'Preview foto baru (belum disimpan).';
         }
     </script>
-</body>
-</html>
+@endpush

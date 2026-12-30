@@ -16,7 +16,7 @@
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08] text-white mb-4">
           Katalog Produk Lengkap
         </h1>
-        <p class="text-base sm:text-lg text-[#D1D5DB] max-w-2xl leading-relaxed">
+        <p class="text-base sm:text-lg text-[#D6D3D1] max-w-2xl leading-relaxed">
           Pilih unit mesin mie sesuai kebutuhan usaha Anda. Klik detail untuk melihat spesifikasi lengkap atau langsung pesan via WhatsApp.
         </p>
       </div>
@@ -40,10 +40,10 @@
           </div>
 
           <div class="relative w-full md:w-72 shrink-0">
-            <i class="fa-solid fa-magnifying-glass text-xs text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-            <input id="produk-search" type="search" placeholder="Cari nama mesin atau spek..."
+            <i class="fa-solid fa-magnifying-glass text-xs text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+            <input id="produk-search" type="search" placeholder="Cari nama mesin atau spek…"
                    aria-label="Cari produk"
-                   class="w-full h-11 pl-9 pr-4 rounded-md bg-surface border border-line text-sm text-ink placeholder:text-[#9CA3AF]">
+                   class="w-full h-11 pl-9 pr-4 rounded-md bg-surface border border-line text-sm text-ink placeholder:text-[#A8A29E]">
           </div>
         </div>
 
@@ -70,7 +70,7 @@
               ])->filter(fn ($s) => filled($s['value']))->values();
               $searchText = strtolower($produk->nama_produk . ' ' . $namaKategori . ' ' . $produk->deskripsi . ' ' . $produk->kapasitas . ' ' . $produk->daya . ' ' . $produk->material . ' ' . $produk->ukuran_roll);
             @endphp
-            <article class="prod-card flex flex-col bg-surface border border-line rounded-xl overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:border-noodle reveal"
+            <article class="prod-card flex flex-col bg-surface border border-line rounded-xl overflow-hidden transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-1 hover:border-noodle reveal"
                      data-category="{{ strtolower($namaKategori) }}"
                      data-search="{{ $searchText }}">
               <button type="button"
@@ -84,10 +84,10 @@
                       data-specs='@json($modalSpecs)'
                       aria-label="Lihat detail {{ $produk->nama_produk }}">
                 @if($imgUrl)
-                  <img src="{{ $imgUrl }}" alt="{{ $produk->nama_produk }}" loading="lazy" class="w-full h-full object-cover">
+                  <img src="{{ $imgUrl }}" alt="{{ $produk->nama_produk }}" width="1000" height="1000" loading="lazy" class="w-full h-full object-cover">
                 @else
-                  <div class="w-full h-full flex items-center justify-center text-[#9CA3AF]">
-                    <i class="fa-solid fa-cube text-4xl"></i>
+                  <div class="w-full h-full flex items-center justify-center text-[#A8A29E]">
+                    <i class="fa-solid fa-cube text-4xl" aria-hidden="true"></i>
                   </div>
                 @endif
               </button>
@@ -155,16 +155,41 @@
   </main>
 
   <!-- Modal Detail Produk -->
-  <div id="detail-modal" class="fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="relative bg-surface w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg border border-line shadow-2xl grid grid-cols-1 md:grid-cols-2">
+  <style>
+    #detail-modal {
+      opacity: 0;
+      pointer-events: none;
+      overscroll-behavior: contain;
+      transition: opacity 0.22s ease;
+    }
+    #detail-modal.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #detail-modal-card {
+      opacity: 0;
+      overscroll-behavior: contain;
+      transform: translate3d(0, 14px, 0) scale(0.975);
+      transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #detail-modal.is-open #detail-modal-card {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #detail-modal, #detail-modal-card { transition: none !important; }
+    }
+  </style>
+  <div id="detail-modal" class="fixed inset-0 z-50 bg-ink/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div id="detail-modal-card" class="relative bg-surface w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg border border-line shadow-2xl grid grid-cols-1 md:grid-cols-2">
       <button id="modal-close" type="button" aria-label="Tutup detail produk"
               class="absolute top-3 right-3 z-10 w-10 h-10 rounded-md bg-white border border-line text-ink hover:border-ink flex items-center justify-center transition-colors">
-        <i class="fa-solid fa-xmark text-sm"></i>
+        <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
       </button>
 
       <div class="bg-paper aspect-[4/3] max-h-[260px] md:max-h-none md:aspect-square flex items-center justify-center p-3 sm:p-4 border-b md:border-b-0 md:border-r border-line">
-        <img id="modal-img" src="" alt="" class="max-w-full max-h-full object-contain hidden">
-        <i id="modal-empty" class="fa-solid fa-cube text-5xl text-[#9CA3AF] hidden"></i>
+        <img id="modal-img" src="" alt="" width="800" height="800" class="max-w-full max-h-full object-contain hidden">
+        <i id="modal-empty" class="fa-solid fa-cube text-5xl text-[#A8A29E] hidden" aria-hidden="true"></i>
       </div>
 
       <div class="p-5 sm:p-8 flex flex-col justify-between">
@@ -243,7 +268,14 @@
       }
 
       const modal = document.getElementById('detail-modal');
+      const modalCard = document.getElementById('detail-modal-card');
+      const modalClose = document.getElementById('modal-close');
+      const modalFocusableSel = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+      let lastModalTrigger = null;
+      let modalPointerDownTarget = null;
+
       function openModal(btn) {
+        lastModalTrigger = btn;
         document.getElementById('modal-cat').textContent = btn.dataset.kategori || 'Mesin Mie';
         document.getElementById('modal-title').textContent = btn.dataset.nama || '';
         document.getElementById('modal-price').textContent = 'Rp ' + (btn.dataset.harga || '0');
@@ -286,20 +318,50 @@
           empty.classList.remove('hidden');
         }
 
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+        setTimeout(() => modalClose.focus(), 60);
       }
       function closeModal() {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        const trigger = lastModalTrigger;
+        lastModalTrigger = null;
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
+        if (trigger && document.body.contains(trigger)) {
+          setTimeout(() => trigger.focus(), 40);
+        }
       }
       document.querySelectorAll('.detail-btn').forEach((b) => b.addEventListener('click', () => openModal(b)));
-      document.getElementById('modal-close').addEventListener('click', closeModal);
+      modalClose.addEventListener('click', closeModal);
       document.getElementById('modal-dismiss').addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
+      modal.addEventListener('pointerdown', (e) => { modalPointerDownTarget = e.target; });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal && modalPointerDownTarget === modal) closeModal();
+        modalPointerDownTarget = null;
+      });
+      document.addEventListener('keydown', (e) => {
+        const modalOpen = modal.classList.contains('is-open');
+        if (e.key === 'Escape' && modalOpen) {
+          closeModal();
+          return;
+        }
+        if (e.key === 'Tab' && modalOpen && modalCard) {
+          const focusables = Array.from(modalCard.querySelectorAll(modalFocusableSel))
+            .filter((el) => el.offsetParent !== null);
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !modalCard.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && (document.activeElement === last || !modalCard.contains(document.activeElement))) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
     })();
   </script>
 </body>

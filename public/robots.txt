@@ -1,2 +1,8 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /track
+Disallow: /kirim-pesan
+
+Sitemap: https://masdasbalaikarya.vercel.app/sitemap.xml

@@ -49,21 +49,26 @@ class HomeController extends Controller
     {
         $request->validate([
             'nama' => 'required|string|max:255',
-            'no_wa' => 'required|string|max:20',
-            'keluhan' => 'required|string'
+            'no_wa' => 'required|string|max:25',
+            'topik' => 'nullable|string|max:100',
+            'keluhan' => 'required|string|max:2000',
         ]);
 
-        $pelanggan = Pelanggan::firstOrCreate(
-            ['kontak' => $request->no_wa],
-            ['nama' => $request->nama]
-        );
+        $payload = [
+            'nama' => trim($request->nama),
+            'no_wa' => trim($request->no_wa),
+            'topik' => filled($request->topik) ? trim($request->topik) : 'Konsultasi Umum',
+            'pesan' => trim($request->keluhan),
+            'sumber_pengunjung' => 'Website',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ];
 
-        FormKontak::create([
-            'pelanggan_id_pelanggan' => $pelanggan->id_pelanggan,
-            'pesan' => $request->keluhan,
-            'tanggal_kirim' => now()->toDateString(),
-            'sumber_pengunjung' => 'Website'
-        ]);
+        if (\Illuminate\Support\Facades\Schema::hasColumn('kontak', 'status')) {
+            $payload['status'] = 'baru';
+        }
+
+        DB::table('kontak')->insert($payload);
 
         return redirect()->back()->with('success', 'Pesan Anda berhasil dikirim! Tim mekanik kami akan segera menghubungi nomor WhatsApp Anda.');
     }

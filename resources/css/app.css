@@ -7,6 +7,16 @@
     --font-geist-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     --font-geist-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
     --font-outfit: 'Outfit', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --bg-paper: #F4F4F2;
+    --bg-surface: #FFFFFF;
+    --border-line: #E2E0DC;
+    --graphite: #1C1917;
+    --ink: #111110;
+    --muted: #57534E;
+    --brand: #FE7F0C;
+    --brand-hover: #EA6D00;
+    --brand-ink: #C2410C;
+    --brand-tint: #FFF4E8;
 }
 
 @theme {
@@ -16,4 +26,14 @@
     --font-sans: var(--font-geist-sans);
     --font-mono: var(--font-geist-mono);
     --font-display: var(--font-outfit);
+    --color-paper: #F4F4F2;
+    --color-surface: #FFFFFF;
+    --color-line: #E2E0DC;
+    --color-graphite: #1C1917;
+    --color-ink: #111110;
+    --color-muted: #57534E;
+    --color-brand: #FE7F0C;
+    --color-brand-hover: #EA6D00;
+    --color-brand-ink: #C2410C;
+    --color-brand-tint: #FFF4E8;
 }

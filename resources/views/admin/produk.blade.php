@@ -1,459 +1,372 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Admin | Bengkel Mas Das</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    @include('partials.fonts')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <style>
-        body { 
-            font-family: var(--font-geist-sans); 
-            background-color: #000000; 
-        }
-        .font-jakarta { font-family: var(--font-outfit); }
-        
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 10px; }
+@extends('admin.layout')
 
-        body { animation: enterPage 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
-        @keyframes enterPage { 0% { opacity: 0; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1); } }
-        body.page-leaving { opacity: 0; transform: scale(0.98); transition: all 0.4s ease; }
+@section('title', 'Katalog Produk')
+@section('page_title', 'Katalog Produk')
+@section('page_subtitle', 'Kelola mesin, suku cadang, kategori, dan spesifikasi teknis.')
 
-        .ultra-card {
-            background: #09090b;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
-        }
+@section('header_actions')
+    <button type="button"
+            onclick="openAdminModal('modalKategori')"
+            class="hidden sm:inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-lg border border-line bg-white hover:border-graphite text-ink text-xs font-semibold transition-colors">
+        <i class="fa-solid fa-layer-group text-[11px]" aria-hidden="true"></i>
+        <span>Kategori</span>
+    </button>
+    <button type="button"
+            onclick="openAdminModal('modalTambah')"
+            class="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 sm:px-4 rounded-lg bg-brand hover:bg-brand-hover text-ink text-xs font-bold transition-colors">
+        <i class="fa-solid fa-plus text-[11px]" aria-hidden="true"></i>
+        <span>Tambah Produk</span>
+    </button>
+@endsection
 
-        .input-dark {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            transition: all 0.3s ease;
-        }
-        .input-dark:focus {
-            border-color: #f97316;
-            box-shadow: 0 0 10px rgba(249, 115, 22, 0.2);
-            outline: none;
-        }
-        
-        input[type="file"]::file-selector-button {
-            background: rgba(255,255,255,0.05);
-            border: 1px solid rgba(255,255,255,0.1);
-            color: #a1a1aa;
-            padding: 8px 16px;
-            border-radius: 8px;
-            margin-right: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-            font-family: var(--font-outfit);
-            font-weight: 600;
-        }
-        input[type="file"]::file-selector-button:hover {
-            background: rgba(249, 115, 22, 0.1);
-            color: #f97316;
-            border-color: rgba(249, 115, 22, 0.3);
-        }
-
-        .modal-overlay {
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease-in-out;
-            backdrop-filter: blur(5px);
-        }
-        .modal-overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
-        .modal-content {
-            transform: scale(0.95) translateY(20px);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .modal-overlay.active .modal-content {
-            transform: scale(1) translateY(0);
-        }
-        select option {
-            background-color: #09090b;
-            color: #d4d4d8;
-        }
-    </style>
-</head>
-<body class="flex h-screen overflow-hidden text-zinc-400 relative">
-
-    <aside class="w-[280px] h-screen sticky top-0 flex flex-col flex-shrink-0 z-40 bg-[#050505] border-r border-white/5 selection:bg-orange-500/30">
-        <div class="h-24 flex items-center px-8 border-b border-white/5">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-700 rounded-xl flex items-center justify-center text-white font-black text-lg shadow-[0_0_20px_rgba(234,88,12,0.4)] ring-1 ring-orange-500/50 tracking-tighter" style="font-family: var(--font-outfit);">MD</div>
-                <div>
-                    <span class="font-extrabold text-lg tracking-tight text-white leading-none block" style="font-family: var(--font-outfit);">Admin Panel</span>
-                    <span class="text-[9px] font-bold text-orange-500 uppercase tracking-widest mt-1 block" style="font-family: var(--font-geist-sans);">Balai Karya</span>
-                </div>
+@section('content')
+    <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative w-full sm:max-w-xs">
+                <label for="cariProduk" class="sr-only">Cari produk</label>
+                <i class="fa-solid fa-magnifying-glass text-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                <input id="cariProduk"
+                       type="search"
+                       oninput="filterAdminTable('cariProduk', 'tbodyProduk')"
+                       placeholder="Cari nama atau kategori…"
+                       class="w-full h-10 pl-9 pr-3.5 rounded-lg bg-surface border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
             </div>
-        </div>
-        
-        <div class="flex-1 overflow-y-auto py-6 px-4 space-y-1 text-sm font-medium" style="font-family: var(--font-geist-sans);">
-            <p class="px-4 text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-3 mt-2" style="font-family: var(--font-outfit);">Menu Utama</p>
-            
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.dashboard') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
-                <i class="fa-solid fa-layer-group w-5 text-center"></i> Dashboard
-            </a>
-            <a href="{{ route('admin.pelanggan') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.pelanggan') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
-                <i class="fa-solid fa-users w-5 text-center"></i> Pelanggan
-            </a>
-            {{-- [DINONAKTIFKAN] Menu Kuesioner dihilangkan
-            <a href="{{ route('admin.kuesioner') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.kuesioner') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
-                <i class="fa-solid fa-clipboard-question w-5 text-center"></i> Kuesioner
-            </a>
-            --}}
-            <a href="{{ route('admin.konsultasi') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.konsultasi') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
-                <i class="fa-solid fa-envelope-open-text w-5 text-center"></i> Pesan Masuk
-            </a>
-            <a href="{{ route('admin.layanan') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.layanan') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
-                <i class="fa-solid fa-screwdriver-wrench w-5 text-center"></i> Master Layanan
-            </a>
-            <a href="{{ route('admin.produk') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.produk') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
-                <i class="fa-solid fa-box-open w-5 text-center"></i> Katalog Produk
-            </a>
-            
-            {{-- [DINONAKTIFKAN] Menu Algoritma K-Means & AHP dihilangkan
-            <p class="px-4 text-[10px] font-bold text-zinc-600 uppercase tracking-widest mb-3 mt-8" style="font-family: var(--font-outfit);">Algoritma & Analisis</p>
-            <a href="{{ route('admin.kmeans') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.kmeans') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
-                <i class="fa-solid fa-chart-pie w-5 text-center"></i>  K-Means
-            </a>
-            <a href="{{ route('admin.ahp') }}" class="flex items-center gap-4 px-4 py-3.5 rounded-xl transition-all duration-300 {{ request()->routeIs('admin.ahp') ? 'bg-orange-500/10 text-orange-400 font-bold' : 'text-zinc-500 hover:bg-white/[0.02] hover:text-zinc-300' }}">
-                <i class="fa-solid fa-scale-balanced w-5 text-center"></i>  AHP
-            </a>
-            --}}
+            <button type="button"
+                    onclick="openAdminModal('modalKategori')"
+                    class="sm:hidden inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-lg border border-line bg-white text-ink text-xs font-semibold">
+                <i class="fa-solid fa-layer-group text-[11px]" aria-hidden="true"></i>
+                <span>Tambah Kategori</span>
+            </button>
         </div>
 
-        <div class="p-5 border-t border-white/5">
-            <form action="{{ route('admin.logout') }}" method="POST">
-                @csrf
-                <button type="submit" class="w-full flex items-center justify-center gap-3 px-4 py-3.5 text-rose-500 font-bold hover:bg-rose-500/10 hover:text-rose-400 rounded-xl transition-all text-sm">
-                    <i class="fa-solid fa-power-off"></i> Akhiri Sesi
-                </button>
-            </form>
-        </div>
-    </aside>
-
-    <main class="flex-1 flex flex-col h-screen overflow-hidden relative z-10">
-        <div class="absolute top-0 right-1/4 w-[600px] h-[300px] bg-orange-500/10 blur-[150px] rounded-full pointer-events-none z-0"></div>
-
-        <header class="pt-10 px-10 pb-6 flex justify-between items-end flex-shrink-0 relative z-10 border-b border-white/[0.02] bg-transparent">
-            <div data-aos="fade-right" data-aos-duration="800">
-                <h2 class="text-3xl font-extrabold font-jakarta text-white tracking-tight">Katalog Produk</h2>
-                <p class="text-zinc-500 text-sm mt-1.5 font-medium">Kelola basis data produk fisik dan suku cadang bengkel.</p>
-            </div>
-            <div data-aos="fade-left" data-aos-duration="800" class="flex items-center gap-3">
-                <button onclick="toggleModal('modalKategori')" class="bg-zinc-800 hover:bg-zinc-700 text-white px-5 py-2.5 rounded-full text-sm font-bold border border-white/10 transition-all flex items-center gap-2 transform hover:scale-105">
-                    <i class="fa-solid fa-layer-group"></i> Tambah Kategori
-                </button>
-                <button onclick="toggleModal('modalTambah')" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-full text-sm font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all flex items-center gap-2 transform hover:scale-105">
-                    <i class="fa-solid fa-plus"></i> Tambah Produk
-                </button>
-            </div>
-        </header>
-
-        <div class="flex-1 overflow-y-auto px-10 pb-10 mt-6 relative z-10">
-            
-            @if(session('success'))
-            <div class="mb-6 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-6 py-4 rounded-xl flex items-center gap-3 font-jakarta font-semibold shadow-lg">
-                <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
-            </div>
-            @endif
-
-            <div data-aos="fade-up" class="ultra-card overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-white/[0.02] border-b border-white/[0.05]">
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest w-16 text-center">ID</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest w-24 text-center">Visual</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest w-64">Identifikasi Produk</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest w-40">Harga Jual</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest">Keterangan Teknis</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest text-center w-32">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-white/[0.02]">
-                            
-                            @forelse($dataProduk ?? [] as $index => $p)
-                            <tr class="hover:bg-white/[0.02] transition-colors group">
-                                <td class="py-5 px-6 text-sm font-medium text-zinc-500 text-center">#{{ $p->id }}</td>
-                                <td class="py-5 px-6">
-                                    <div class="w-16 h-16 bg-white/5 rounded-xl overflow-hidden border border-white/10 flex items-center justify-center mx-auto">
+        <section class="bg-surface border border-line rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#FAFAF9] border-b border-line text-xs font-semibold text-muted">
+                            <th class="py-3 px-4 sm:px-5 w-16 text-center whitespace-nowrap">ID</th>
+                            <th class="py-3 px-4 w-24 text-center whitespace-nowrap">Foto</th>
+                            <th class="py-3 px-4 min-w-[200px]">Produk</th>
+                            <th class="py-3 px-4 whitespace-nowrap">Harga Jual</th>
+                            <th class="py-3 px-4 min-w-[220px]">Ringkasan Teknis</th>
+                            <th class="py-3 px-4 sm:px-5 w-28 text-center whitespace-nowrap">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyProduk" class="divide-y divide-line text-sm">
+                        @forelse($dataProduk ?? [] as $p)
+                            <tr data-search-row class="hover:bg-[#FAFAF9] transition-colors">
+                                <td class="py-3.5 px-4 sm:px-5 text-center font-mono text-xs text-muted tabular-nums">#{{ $p->id }}</td>
+                                <td class="py-3.5 px-4">
+                                    <div class="w-14 h-14 rounded-lg overflow-hidden bg-paper border border-line flex items-center justify-center mx-auto">
                                         @if($p->gambar)
-                                            <img src="{{ asset('storage/' . $p->gambar) }}" class="w-full h-full object-cover">
+                                            <img src="{{ asset('storage/' . $p->gambar) }}"
+                                                 alt="{{ $p->nama_produk }}"
+                                                 width="56"
+                                                 height="56"
+                                                 loading="lazy"
+                                                 class="w-full h-full object-cover">
                                         @else
-                                            <i class="fa-solid fa-box-open text-zinc-600 text-xl"></i>
+                                            <i class="fa-solid fa-box-open text-[#A8A29E] text-lg" aria-hidden="true"></i>
                                         @endif
                                     </div>
                                 </td>
-                                <td class="py-5 px-6">
-                                    <div class="font-bold text-white text-base tracking-wide">{{ $p->nama_produk }}</div>
-                                    <div class="text-[10px] font-bold text-orange-500 mt-1 uppercase tracking-wider">{{ $p->kategori->nama_kategori ?? 'Tanpa Kategori' }}</div>
-                                </td>
-                                <td class="py-5 px-6">
-                                    <span class="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-lg text-sm font-bold font-jakarta">
-                                        Rp {{ number_format($p->harga, 0, ',', '.') }}
+                                <td class="py-3.5 px-4">
+                                    <div class="font-semibold text-ink">{{ $p->nama_produk }}</div>
+                                    <span class="inline-flex items-center mt-1 px-2 py-0.5 rounded bg-brand-tint border border-[#FED7AA] text-[11px] font-medium text-brand-ink">
+                                        {{ $p->kategori->nama_kategori ?? 'Tanpa Kategori' }}
                                     </span>
                                 </td>
-                                <td class="py-5 px-6">
-                                    <p class="text-sm text-zinc-400 font-medium leading-relaxed line-clamp-2 max-w-sm">
-                                        {{ $p->deskripsi }}
-                                    </p>
+                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                    <span class="font-mono text-sm font-semibold text-ink tabular-nums">
+                                        Rp&nbsp;{{ number_format($p->harga, 0, ',', '.') }}
+                                    </span>
                                 </td>
-                                <td class="py-5 px-6 flex justify-center gap-2 items-center h-full mt-3">
-                                    <button onclick="toggleModal('modalEdit{{ $p->id }}')" class="w-9 h-9 rounded-lg bg-white/5 text-zinc-400 hover:bg-emerald-500/10 hover:text-emerald-400 hover:border-emerald-500/30 border border-transparent flex items-center justify-center transition-all" title="Edit">
-                                        <i class="fa-solid fa-pen text-sm"></i>
-                                    </button>
-                                    
-                                    <form action="{{ route('admin.produk.destroy', $p->id) }}" method="POST" class="inline-block" onsubmit="return confirm('Produk ini akan dihapus dari katalog penjualan. Lanjutkan?');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="w-9 h-9 rounded-lg bg-white/5 text-zinc-400 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 border border-transparent flex items-center justify-center transition-all" title="Hapus">
-                                            <i class="fa-solid fa-trash text-sm"></i>
+                                <td class="py-3.5 px-4">
+                                    @php
+                                        $specList = array_filter([
+                                            $p->kapasitas ? 'Kap: ' . $p->kapasitas : null,
+                                            $p->daya ? 'Daya: ' . $p->daya : null,
+                                            $p->ukuran_roll ? 'Roll/Pisau: ' . $p->ukuran_roll : null,
+                                        ]);
+                                    @endphp
+                                    @if(count($specList) > 0)
+                                        <p class="font-mono text-xs text-graphite tabular-nums mb-1">{{ implode(' / ', $specList) }}</p>
+                                    @endif
+                                    <p class="text-xs text-muted line-clamp-2 max-w-sm">{{ $p->deskripsi }}</p>
+                                </td>
+                                <td class="py-3.5 px-4 sm:px-5">
+                                    <div class="flex items-center justify-center gap-1.5">
+                                        <button type="button"
+                                                onclick="openAdminModal('modalEdit{{ $p->id }}')"
+                                                aria-label="Edit produk {{ $p->nama_produk }}"
+                                                class="w-9 h-9 rounded-lg border border-line bg-white text-graphite hover:border-brand hover:bg-brand-tint hover:text-brand-ink flex items-center justify-center transition-colors">
+                                            <i class="fa-solid fa-pen text-xs" aria-hidden="true"></i>
                                         </button>
-                                    </form>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="6" class="py-20 text-center">
-                                    <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 text-zinc-600 text-2xl border border-white/5">
-                                        <i class="fa-solid fa-box-open"></i>
+                                        <button type="button"
+                                                onclick="openAdminModal('modalHapus{{ $p->id }}')"
+                                                aria-label="Hapus produk {{ $p->nama_produk }}"
+                                                class="w-9 h-9 rounded-lg border border-line bg-white text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-700 flex items-center justify-center transition-colors">
+                                            <i class="fa-solid fa-trash text-xs" aria-hidden="true"></i>
+                                        </button>
                                     </div>
-                                    <p class="font-jakarta font-bold text-white text-lg">Katalog Kosong</p>
-                                    <p class="text-sm text-zinc-500 mt-1">Sistem belum mendeteksi data produk atau sparepart apapun.</p>
                                 </td>
                             </tr>
-                            @endforelse
-
-                        </tbody>
-                    </table>
-                </div>
-                
-                <div class="p-5 border-t border-white/[0.05] flex justify-between items-center text-sm text-zinc-500 bg-white/[0.01]">
-                    <span>Total varian produk: <b class="text-white font-jakarta">{{ count($dataProduk ?? []) }}</b> item</span>
-                </div>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="py-16 text-center">
+                                    <div class="w-12 h-12 rounded-full bg-paper border border-line flex items-center justify-center mx-auto mb-3 text-muted">
+                                        <i class="fa-solid fa-box-open" aria-hidden="true"></i>
+                                    </div>
+                                    <p class="font-display font-bold text-ink">Katalog produk kosong</p>
+                                    <p class="text-sm text-muted mt-1">Tambahkan mesin atau suku cadang pertama Anda.</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                        <tr data-search-empty class="hidden">
+                            <td colspan="6" class="py-10 text-center text-sm text-muted">Tidak ada produk yang cocok dengan pencarian.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
+            <div class="px-5 py-3.5 border-t border-line bg-[#FAFAF9] text-xs text-muted tabular-nums">
+                Total varian produk: <strong class="text-ink">{{ count($dataProduk ?? []) }}</strong> item
+            </div>
+        </section>
+    </div>
+@endsection
 
-        </div>
-    </main>
-
-    <div id="modalTambah" class="fixed inset-0 z-[100] flex items-center justify-center p-4 modal-overlay bg-black/60">
-        <div class="bg-[#09090b] border border-white/10 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl modal-content overflow-hidden">
-            <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/[0.02] shrink-0">
-                <h3 class="font-jakarta font-bold text-white text-lg">Registrasi Produk Baru</h3>
-                <button onclick="toggleModal('modalTambah')" class="text-zinc-500 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
+@section('modals')
+    <div id="modalTambah" class="admin-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modalTambahTitle" aria-hidden="true">
+        <div class="admin-modal-panel bg-surface border border-line rounded-xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 border-b border-line flex items-center justify-between bg-[#FAFAF9] shrink-0">
+                <h2 id="modalTambahTitle" class="font-display font-bold text-ink text-lg">Tambah Produk Baru</h2>
+                <button type="button" onclick="closeAdminModal('modalTambah')" aria-label="Tutup modal" class="w-9 h-9 rounded-lg text-muted hover:bg-paper hover:text-ink flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
             <form action="{{ route('admin.produk.store') }}" method="POST" enctype="multipart/form-data" class="flex flex-col min-h-0 flex-1">
                 @csrf
-                <div class="p-6 space-y-4 overflow-y-auto">
+                <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
                     <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Nama Produk</label>
-                        <input type="text" name="nama_produk" required placeholder="Masukkan identitas barang..." class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
+                        <label for="tambah-nama" class="block text-xs font-semibold text-ink mb-1.5">Nama Produk</label>
+                        <input id="tambah-nama" type="text" name="nama_produk" required placeholder="Contoh: Mesin Press Roll 6 Inc…" class="w-full h-10 px-3.5 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Kategori Produk</label>
-                        <select name="kategori_id" required class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm appearance-none cursor-pointer">
-                            <option value="" disabled selected>Pilih Kategori...</option>
-                            @foreach($dataKategori ?? [] as $kat)
-                                <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
-                            @endforeach
-                        </select>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="tambah-kategori" class="block text-xs font-semibold text-ink mb-1.5">Kategori</label>
+                            <select id="tambah-kategori" name="kategori_id" required class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink focus:border-brand-ink transition-colors">
+                                <option value="" disabled selected>Pilih kategori…</option>
+                                @foreach($dataKategori ?? [] as $kat)
+                                    <option value="{{ $kat->id }}">{{ $kat->nama_kategori }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="harga_display_tambah" class="block text-xs font-semibold text-ink mb-1.5">Harga Jual (Rp)</label>
+                            <input id="harga_display_tambah" type="text" inputmode="numeric" oninput="formatRupiahInput(this, 'harga_raw_tambah')" required placeholder="1.500.000…" class="w-full h-10 px-3.5 rounded-lg bg-[#FAFAF9] border border-line font-mono text-base sm:text-sm text-ink tabular-nums placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
+                            <input type="hidden" name="harga" id="harga_raw_tambah">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Harga Jual (Rp)</label>
-                        <input type="text" id="harga_display_tambah" onkeyup="formatRupiah(this, 'harga_raw_tambah')" required placeholder="Contoh: 1.500.000" class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
-                        <input type="hidden" name="harga" id="harga_raw_tambah">
-                    </div>
-                    <div class="pt-2 border-t border-white/5">
-                        <p class="text-[11px] font-bold text-orange-400 uppercase tracking-wider mb-3">Spesifikasi Teknis (Opsional)</p>
+
+                    <div class="pt-3 border-t border-line">
+                        <p class="text-xs font-semibold text-brand-ink mb-3">Spesifikasi Teknis (Opsional)</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Kapasitas</label>
-                                <input type="text" name="kapasitas" placeholder="Contoh: 15 kg" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                                <label for="tambah-kapasitas" class="block text-xs font-medium text-muted mb-1">Kapasitas</label>
+                                <input id="tambah-kapasitas" type="text" name="kapasitas" placeholder="15 kg…" class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Daya / Penggerak</label>
-                                <input type="text" name="daya" placeholder="Contoh: Motor Listrik 1 PK" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                                <label for="tambah-daya" class="block text-xs font-medium text-muted mb-1">Daya / Penggerak</label>
+                                <input id="tambah-daya" type="text" name="daya" placeholder="Motor Listrik 1 PK…" class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Material</label>
-                                <input type="text" name="material" placeholder="Contoh: Stainless / Besi Tebal" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                                <label for="tambah-material" class="block text-xs font-medium text-muted mb-1">Material</label>
+                                <input id="tambah-material" type="text" name="material" placeholder="Stainless / Besi Tebal…" class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Ukuran Roll / Pisau</label>
-                                <input type="text" name="ukuran_roll" placeholder="Contoh: 6 inc / 1,5–2,5 mm" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                                <label for="tambah-roll" class="block text-xs font-medium text-muted mb-1">Ukuran Roll / Pisau</label>
+                                <input id="tambah-roll" type="text" name="ukuran_roll" placeholder="6 inc / 1,5–2,5 mm…" class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
                             </div>
                             <div class="sm:col-span-2">
-                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Dimensi (Tampil di Detail)</label>
-                                <input type="text" name="dimensi" placeholder="Contoh: 60 x 45 x 90 cm" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                                <label for="tambah-dimensi" class="block text-xs font-medium text-muted mb-1">Dimensi (Tampil di Detail)</label>
+                                <input id="tambah-dimensi" type="text" name="dimensi" placeholder="60 × 45 × 90 cm…" class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
                             </div>
                         </div>
                     </div>
+
                     <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Deskripsi Spesifikasi</label>
-                        <textarea name="deskripsi" required rows="3" placeholder="Jelaskan detail barang..." class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm resize-none"></textarea>
+                        <label for="tambah-deskripsi" class="block text-xs font-semibold text-ink mb-1.5">Deskripsi</label>
+                        <textarea id="tambah-deskripsi" name="deskripsi" required rows="3" placeholder="Jelaskan kegunaan dan keunggulan mesin…" class="w-full p-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors resize-none"></textarea>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Foto Produk (Opsional)</label>
-                        <input type="file" name="gambar" accept="image/*" class="w-full text-sm text-zinc-400">
+                        <label for="tambah-gambar" class="block text-xs font-semibold text-ink mb-1.5">Foto Produk (Opsional)</label>
+                        <div id="produk-preview-wrap-tambah" class="hidden mb-2.5 w-28 h-28 rounded-lg overflow-hidden bg-paper border border-line">
+                            <img id="produk-preview-img-tambah" src="" alt="Preview foto produk baru" width="112" height="112" class="w-full h-full object-cover">
+                        </div>
+                        <input id="tambah-gambar"
+                               type="file"
+                               name="gambar"
+                               accept="image/*"
+                               onchange="previewProdukImage(this, 'produk-preview-img-tambah', 'produk-preview-wrap-tambah')"
+                               class="w-full text-sm text-muted">
                     </div>
                 </div>
-                <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-3 bg-white/[0.02] shrink-0">
-                    <button type="button" onclick="toggleModal('modalTambah')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-zinc-400 hover:bg-white/5 transition-colors">Batal</button>
-                    <button type="submit" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all">Simpan Data</button>
+                <div class="px-5 sm:px-6 py-4 border-t border-line bg-[#FAFAF9] flex justify-end gap-2.5 shrink-0">
+                    <button type="button" onclick="closeAdminModal('modalTambah')" class="h-10 px-4 rounded-lg border border-line bg-white hover:bg-paper text-ink text-sm font-medium transition-colors">Batal</button>
+                    <button type="submit" class="h-10 px-5 rounded-lg bg-brand hover:bg-brand-hover text-ink text-sm font-bold transition-colors">Simpan Produk</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <div id="modalKategori" class="fixed inset-0 z-[100] flex items-center justify-center modal-overlay bg-black/60">
-        <div class="bg-[#09090b] border border-white/10 rounded-2xl w-full max-w-md shadow-2xl modal-content overflow-hidden">
-            <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
-                <h3 class="font-jakarta font-bold text-white text-lg">Tambah Kategori Baru</h3>
-                <button onclick="toggleModal('modalKategori')" class="text-zinc-500 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
+    <div id="modalKategori" class="admin-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modalKategoriTitle" aria-hidden="true">
+        <div class="admin-modal-panel bg-surface border border-line rounded-xl w-full max-w-md shadow-xl overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 border-b border-line flex items-center justify-between bg-[#FAFAF9]">
+                <h2 id="modalKategoriTitle" class="font-display font-bold text-ink text-lg">Tambah Kategori Baru</h2>
+                <button type="button" onclick="closeAdminModal('modalKategori')" aria-label="Tutup modal" class="w-9 h-9 rounded-lg text-muted hover:bg-paper hover:text-ink flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
             </div>
             <form action="{{ route('admin.kategori.store') }}" method="POST">
                 @csrf
-                <div class="p-6 space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Nama Kategori</label>
-                        <input type="text" name="nama_kategori" required placeholder="Contoh: Suku Cadang..." class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
-                    </div>
+                <div class="p-5 sm:p-6">
+                    <label for="kategori-nama" class="block text-xs font-semibold text-ink mb-1.5">Nama Kategori</label>
+                    <input id="kategori-nama" type="text" name="nama_kategori" required placeholder="Contoh: Suku Cadang…" class="w-full h-10 px-3.5 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
                 </div>
-                <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-3 bg-white/[0.02]">
-                    <button type="button" onclick="toggleModal('modalKategori')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-zinc-400 hover:bg-white/5 transition-colors">Batal</button>
-                    <button type="submit" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all">Simpan</button>
+                <div class="px-5 sm:px-6 py-4 border-t border-line bg-[#FAFAF9] flex justify-end gap-2.5">
+                    <button type="button" onclick="closeAdminModal('modalKategori')" class="h-10 px-4 rounded-lg border border-line bg-white hover:bg-paper text-ink text-sm font-medium transition-colors">Batal</button>
+                    <button type="submit" class="h-10 px-5 rounded-lg bg-brand hover:bg-brand-hover text-ink text-sm font-bold transition-colors">Simpan Kategori</button>
                 </div>
             </form>
         </div>
     </div>
 
     @foreach($dataProduk ?? [] as $p)
-    <div id="modalEdit{{ $p->id }}" class="fixed inset-0 z-[100] flex items-center justify-center p-4 modal-overlay bg-black/60">
-        <div class="bg-[#09090b] border border-white/10 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl modal-content overflow-hidden">
-            <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/[0.02] shrink-0">
-                <h3 class="font-jakarta font-bold text-white text-lg">Modifikasi Produk</h3>
-                <button onclick="toggleModal('modalEdit{{ $p->id }}')" class="text-zinc-500 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-            <form action="{{ route('admin.produk.update', $p->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col min-h-0 flex-1">
-                @csrf
-                @method('PUT')
-                <div class="p-6 space-y-4 overflow-y-auto">
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Nama Produk</label>
-                        <input type="text" name="nama_produk" value="{{ $p->nama_produk }}" required class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Kategori Produk</label>
-                        <select name="kategori_id" required class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm appearance-none cursor-pointer">
-                            @foreach($dataKategori ?? [] as $kat)
-                                <option value="{{ $kat->id }}" {{ $p->kategori_id == $kat->id ? 'selected' : '' }}>{{ $kat->nama_kategori }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Harga Jual (Rp)</label>
-                        <input type="text" id="harga_display_{{ $p->id }}" onkeyup="formatRupiah(this, 'harga_raw_{{ $p->id }}')" value="{{ number_format($p->harga, 0, '', '.') }}" required class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
-                        <input type="hidden" name="harga" id="harga_raw_{{ $p->id }}" value="{{ $p->harga }}">
-                    </div>
-                    <div class="pt-2 border-t border-white/5">
-                        <p class="text-[11px] font-bold text-orange-400 uppercase tracking-wider mb-3">Spesifikasi Teknis (Opsional)</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div id="modalEdit{{ $p->id }}" class="admin-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modalEditTitle{{ $p->id }}" aria-hidden="true">
+            <div class="admin-modal-panel bg-surface border border-line rounded-xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+                <div class="px-5 sm:px-6 py-4 border-b border-line flex items-center justify-between bg-[#FAFAF9] shrink-0">
+                    <h2 id="modalEditTitle{{ $p->id }}" class="font-display font-bold text-ink text-lg">Edit Produk</h2>
+                    <button type="button" onclick="closeAdminModal('modalEdit{{ $p->id }}')" aria-label="Tutup modal" class="w-9 h-9 rounded-lg text-muted hover:bg-paper hover:text-ink flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <form action="{{ route('admin.produk.update', $p->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col min-h-0 flex-1">
+                    @csrf
+                    @method('PUT')
+                    <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+                        <div>
+                            <label for="edit-nama-{{ $p->id }}" class="block text-xs font-semibold text-ink mb-1.5">Nama Produk</label>
+                            <input id="edit-nama-{{ $p->id }}" type="text" name="nama_produk" value="{{ $p->nama_produk }}" required class="w-full h-10 px-3.5 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink focus:border-brand-ink transition-colors">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Kapasitas</label>
-                                <input type="text" name="kapasitas" value="{{ $p->kapasitas }}" placeholder="Contoh: 15 kg" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                                <label for="edit-kat-{{ $p->id }}" class="block text-xs font-semibold text-ink mb-1.5">Kategori</label>
+                                <select id="edit-kat-{{ $p->id }}" name="kategori_id" required class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink focus:border-brand-ink transition-colors">
+                                    @foreach($dataKategori ?? [] as $kat)
+                                        <option value="{{ $kat->id }}" {{ $p->kategori_id == $kat->id ? 'selected' : '' }}>{{ $kat->nama_kategori }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Daya / Penggerak</label>
-                                <input type="text" name="daya" value="{{ $p->daya }}" placeholder="Contoh: Motor Listrik 1 PK" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Material</label>
-                                <input type="text" name="material" value="{{ $p->material }}" placeholder="Contoh: Stainless / Besi Tebal" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Ukuran Roll / Pisau</label>
-                                <input type="text" name="ukuran_roll" value="{{ $p->ukuran_roll }}" placeholder="Contoh: 6 inc / 1,5–2,5 mm" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
-                            </div>
-                            <div class="sm:col-span-2">
-                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Dimensi (Tampil di Detail)</label>
-                                <input type="text" name="dimensi" value="{{ $p->dimensi }}" placeholder="Contoh: 60 x 45 x 90 cm" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                                <label for="harga_display_{{ $p->id }}" class="block text-xs font-semibold text-ink mb-1.5">Harga Jual (Rp)</label>
+                                <input id="harga_display_{{ $p->id }}" type="text" inputmode="numeric" oninput="formatRupiahInput(this, 'harga_raw_{{ $p->id }}')" value="{{ number_format($p->harga, 0, '', '.') }}" required class="w-full h-10 px-3.5 rounded-lg bg-[#FAFAF9] border border-line font-mono text-base sm:text-sm text-ink tabular-nums focus:border-brand-ink transition-colors">
+                                <input type="hidden" name="harga" id="harga_raw_{{ $p->id }}" value="{{ $p->harga }}">
                             </div>
                         </div>
+
+                        <div class="pt-3 border-t border-line">
+                            <p class="text-xs font-semibold text-brand-ink mb-3">Spesifikasi Teknis (Opsional)</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="edit-kap-{{ $p->id }}" class="block text-xs font-medium text-muted mb-1">Kapasitas</label>
+                                    <input id="edit-kap-{{ $p->id }}" type="text" name="kapasitas" value="{{ $p->kapasitas }}" placeholder="15 kg…" class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
+                                </div>
+                                <div>
+                                    <label for="edit-daya-{{ $p->id }}" class="block text-xs font-medium text-muted mb-1">Daya / Penggerak</label>
+                                    <input id="edit-daya-{{ $p->id }}" type="text" name="daya" value="{{ $p->daya }}" placeholder="Motor Listrik 1 PK…" class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
+                                </div>
+                                <div>
+                                    <label for="edit-mat-{{ $p->id }}" class="block text-xs font-medium text-muted mb-1">Material</label>
+                                    <input id="edit-mat-{{ $p->id }}" type="text" name="material" value="{{ $p->material }}" placeholder="Stainless / Besi Tebal…" class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
+                                </div>
+                                <div>
+                                    <label for="edit-roll-{{ $p->id }}" class="block text-xs font-medium text-muted mb-1">Ukuran Roll / Pisau</label>
+                                    <input id="edit-roll-{{ $p->id }}" type="text" name="ukuran_roll" value="{{ $p->ukuran_roll }}" placeholder="6 inc / 1,5–2,5 mm…" class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label for="edit-dim-{{ $p->id }}" class="block text-xs font-medium text-muted mb-1">Dimensi (Tampil di Detail)</label>
+                                    <input id="edit-dim-{{ $p->id }}" type="text" name="dimensi" value="{{ $p->dimensi }}" placeholder="60 × 45 × 90 cm…" class="w-full h-10 px-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="edit-desk-{{ $p->id }}" class="block text-xs font-semibold text-ink mb-1.5">Deskripsi</label>
+                            <textarea id="edit-desk-{{ $p->id }}" name="deskripsi" required rows="3" class="w-full p-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink focus:border-brand-ink transition-colors resize-none">{{ $p->deskripsi }}</textarea>
+                        </div>
+                        <div>
+                            <label for="edit-gambar-{{ $p->id }}" class="block text-xs font-semibold text-ink mb-1.5">Perbarui Foto (Opsional)</label>
+                            <div id="produk-preview-wrap-edit-{{ $p->id }}" class="{{ $p->gambar ? '' : 'hidden' }} mb-2.5 flex items-center gap-3">
+                                <div class="w-24 h-24 rounded-lg overflow-hidden bg-paper border border-line shrink-0">
+                                    <img id="produk-preview-img-edit-{{ $p->id }}"
+                                         src="{{ $p->gambar ? asset('storage/' . $p->gambar) : '' }}"
+                                         alt="Foto produk {{ $p->nama_produk }}"
+                                         width="96"
+                                         height="96"
+                                         class="w-full h-full object-cover">
+                                </div>
+                                <p id="produk-preview-note-edit-{{ $p->id }}" class="text-xs text-muted">Foto saat ini. Pilih file baru jika ingin mengganti.</p>
+                            </div>
+                            <input id="edit-gambar-{{ $p->id }}"
+                                   type="file"
+                                   name="gambar"
+                                   accept="image/*"
+                                   onchange="previewProdukImage(this, 'produk-preview-img-edit-{{ $p->id }}', 'produk-preview-wrap-edit-{{ $p->id }}', 'produk-preview-note-edit-{{ $p->id }}')"
+                                   class="w-full text-sm text-muted">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Deskripsi Spesifikasi</label>
-                        <textarea name="deskripsi" required rows="3" class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm resize-none">{{ $p->deskripsi }}</textarea>
+                    <div class="px-5 sm:px-6 py-4 border-t border-line bg-[#FAFAF9] flex justify-end gap-2.5 shrink-0">
+                        <button type="button" onclick="closeAdminModal('modalEdit{{ $p->id }}')" class="h-10 px-4 rounded-lg border border-line bg-white hover:bg-paper text-ink text-sm font-medium transition-colors">Batal</button>
+                        <button type="submit" class="h-10 px-5 rounded-lg bg-brand hover:bg-brand-hover text-ink text-sm font-bold transition-colors">Simpan Perubahan</button>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Perbarui Foto (Opsional)</label>
-                        <input type="file" name="gambar" accept="image/*" class="w-full text-sm text-zinc-400">
-                        @if($p->gambar)
-                            <p class="text-xs text-orange-400 mt-2 font-medium"><i class="fa-solid fa-circle-info"></i> Abaikan jika tidak ingin mengganti foto saat ini.</p>
-                        @endif
-                    </div>
-                </div>
-                <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-3 bg-white/[0.02] shrink-0">
-                    <button type="button" onclick="toggleModal('modalEdit{{ $p->id }}')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-zinc-400 hover:bg-white/5 transition-colors">Batal</button>
-                    <button type="submit" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all">Simpan Perubahan</button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
-    </div>
+
+        <div id="modalHapus{{ $p->id }}" class="admin-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modalHapusTitle{{ $p->id }}" aria-hidden="true">
+            <div class="admin-modal-panel bg-surface border border-line rounded-xl w-full max-w-sm shadow-xl overflow-hidden">
+                <div class="p-6 text-center">
+                    <div class="w-12 h-12 rounded-full bg-red-50 border border-red-200 text-red-700 flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    </div>
+                    <h2 id="modalHapusTitle{{ $p->id }}" class="font-display font-bold text-ink text-lg">Hapus Produk?</h2>
+                    <p class="text-sm text-muted mt-2">
+                        Produk <strong class="text-ink">{{ $p->nama_produk }}</strong> akan dihapus dari katalog penjualan.
+                    </p>
+                </div>
+                <div class="px-5 py-4 border-t border-line bg-[#FAFAF9] flex gap-2.5">
+                    <button type="button" onclick="closeAdminModal('modalHapus{{ $p->id }}')" class="flex-1 h-10 rounded-lg border border-line bg-white hover:bg-paper text-ink text-sm font-medium transition-colors">Batal</button>
+                    <form action="{{ route('admin.produk.destroy', $p->id) }}" method="POST" class="flex-1">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="w-full h-10 rounded-lg bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition-colors">Hapus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
     @endforeach
+@endsection
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+@push('scripts')
     <script>
-        AOS.init({ once: true, offset: 20 });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const links = document.querySelectorAll('aside a[href]');
-            links.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    const targetUrl = this.href;
-                    if (targetUrl && !targetUrl.includes('#') && !this.hasAttribute('onclick')) {
-                        e.preventDefault(); 
-                        document.body.classList.add('page-leaving'); 
-                        setTimeout(() => { window.location.href = targetUrl; }, 300);
-                    }
-                });
-            });
-        });
-
-        function toggleModal(modalID) {
-            const modal = document.getElementById(modalID);
-            modal.classList.toggle('active');
-        }
-
-        function formatRupiah(elem, hiddenId) {
-            let value = elem.value.replace(/[^,\d]/g, '').toString();
-            let split = value.split(',');
-            let sisa = split[0].length % 3;
-            let rupiah = split[0].substr(0, sisa);
-            let ribuan = split[0].substr(sisa).match(/\d{3}/gi);
-
-            if (ribuan) {
-                let separator = sisa ? '.' : '';
-                rupiah += separator + ribuan.join('.');
-            }
-
-            rupiah = split[1] != undefined ? rupiah + ',' + split[1] : rupiah;
-            elem.value = rupiah;
-
-            document.getElementById(hiddenId).value = value;
+        function previewProdukImage(input, imgId, wrapId, noteId) {
+            const img = document.getElementById(imgId);
+            const wrap = document.getElementById(wrapId);
+            const note = noteId ? document.getElementById(noteId) : null;
+            if (!img || !wrap || !input.files || !input.files[0]) return;
+            img.src = URL.createObjectURL(input.files[0]);
+            wrap.classList.remove('hidden');
+            if (note) note.textContent = 'Preview foto baru (belum disimpan).';
         }
     </script>
-</body>
-</html>
+@endpush

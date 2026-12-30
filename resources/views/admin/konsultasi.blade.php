@@ -1,229 +1,203 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tiket Konsultasi</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    @include('partials.fonts')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    
-    <style>
-        body { font-family: var(--font-geist-sans); background-color: #000000; }
-        .font-jakarta { font-family: var(--font-outfit); }
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 10px; }
-        body { animation: enterPage 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
-        @keyframes enterPage { 0% { opacity: 0; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1); } }
-        body.page-leaving { opacity: 0; transform: scale(0.98); transition: all 0.4s ease; }
+@extends('admin.layout')
 
-        .ultra-card {
-            background: #09090b;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
-        }
+@section('title', 'Riwayat Tiket')
+@section('page_title', 'Riwayat Tiket')
+@section('page_subtitle', 'Arsip tiket konsultasi dari fitur pelanggan sebelumnya (tidak menerima tiket baru).')
 
-        .input-dark {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            transition: all 0.3s ease;
-        }
-        .input-dark:focus {
-            border-color: #f97316;
-            box-shadow: 0 0 10px rgba(249, 115, 22, 0.2);
-            outline: none;
-        }
-
-        .modal-overlay { opacity: 0; visibility: hidden; transition: all 0.3s ease-in-out; backdrop-filter: blur(5px); }
-        .modal-overlay.active { opacity: 1; visibility: visible; }
-        .modal-content { transform: scale(0.95) translateY(20px); transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-        .modal-overlay.active .modal-content { transform: scale(1) translateY(0); }
-    </style>
-</head>
-<body class="flex h-screen overflow-hidden text-zinc-400 relative">
-
-    @include('admin.sidebar')
-
-    <main class="flex-1 flex flex-col h-screen overflow-hidden relative z-10">
-        <div class="absolute top-0 right-1/4 w-[600px] h-[300px] bg-orange-500/10 blur-[150px] rounded-full pointer-events-none z-0"></div>
-
-        <header class="pt-10 px-10 pb-6 flex justify-between items-end flex-shrink-0 relative z-10 border-b border-white/[0.02] bg-transparent">
-            <div data-aos="fade-right" data-aos-duration="800">
-                <h2 class="text-3xl font-extrabold font-jakarta text-white tracking-tight">Tiket Konsultasi</h2>
-                <p class="text-zinc-500 text-sm mt-1.5 font-medium">Manajemen keluhan mesin dan interaksi dengan kustomer aktif.</p>
-            </div>
-            <div data-aos="fade-left" data-aos-duration="800">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"></i>
-                    <input type="text" id="inputCariTiket" onkeyup="cariLive()" placeholder="Cari tiket..." class="pl-10 pr-4 py-2.5 rounded-full input-dark w-64 text-sm font-jakarta focus:outline-none">
-                </div>
-            </div>
-        </header>
-
-        <div class="flex-1 overflow-y-auto px-10 pb-10 mt-6 relative z-10">
-            
-            @if(session('success'))
-            <div class="mb-6 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-6 py-4 rounded-xl flex items-center gap-3 font-jakarta font-semibold shadow-lg">
-                <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
-            </div>
-            @endif
-
-            <div data-aos="fade-up" class="ultra-card overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse border-none">
-                        <thead>
-                            <tr class="bg-white/[0.02] border-b border-white/[0.05]">
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest text-center">Tiket ID</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest w-56">Kustomer</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest w-64">Kendala / Keluhan</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest text-center">Status</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest text-center w-28">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelTargetPencarian" class="divide-y divide-white/[0.02]">
-                            
-                            @forelse($dataKonsultasi as $k)
-                            <tr class="hover:bg-white/[0.02] transition-colors group">
-                                <td class="py-5 px-6 text-sm font-bold font-mono text-zinc-500 text-center">{{ $k->kode_tiket }}</td>
-                                <td class="py-5 px-6">
-                                    <div class="font-bold text-white text-sm tracking-wide">{{ $k->pelanggan->nama_lengkap ?? 'Kustomer Terhapus' }}</div>
-                                    <div class="text-[11px] font-medium text-zinc-500 mt-1">{{ $k->created_at ? date('d M Y H:i', strtotime($k->created_at)) : '-' }}</div>
-                                </td>
-                                <td class="py-5 px-6">
-                                    <div class="font-bold text-zinc-300 text-sm mb-1 font-jakarta">{{ $k->judul_kendala }}</div>
-                                    <div class="text-xs text-zinc-500 font-medium leading-relaxed truncate max-w-[250px]">{{ $k->pesan_pelanggan }}</div>
-                                </td>
-                                <td class="py-5 px-6 text-center">
-                                    @if($k->status == 'pending')
-                                        <span class="bg-rose-500/10 border border-rose-500/20 text-rose-400 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest animate-pulse">Pending</span>
-                                    @elseif($k->status == 'dibalas')
-                                        <span class="bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest">Dibalas</span>
-                                    @else
-                                        <span class="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-3 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-widest">Selesai</span>
-                                    @endif
-                                </td>
-                                <td class="py-5 px-6 flex justify-center items-center gap-2">
-                                    <button onclick="toggleModal('modalBalas{{ $k->id }}')" class="w-9 h-9 rounded-lg bg-white/5 text-zinc-400 hover:bg-orange-500/10 hover:text-orange-400 hover:border-orange-500/30 border border-transparent flex items-center justify-center transition-all" title="Buka / Balas Tiket">
-                                        <i class="fa-solid fa-reply text-sm"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="6" class="py-20 text-center">
-                                    <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 text-zinc-600 text-2xl border border-white/5">
-                                        <i class="fa-solid fa-inbox"></i>
-                                    </div>
-                                    <p class="font-jakarta font-bold text-white text-lg">Konsultasi kosong</p>
-                                    <p class="text-sm text-zinc-500 mt-1">Belum ada keluhan masuk dari kustomer.</p>
-                                </td>
-                            </tr>
-                            @endforelse
-
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+@section('content')
+    <div class="space-y-4">
+        <div class="relative w-full sm:max-w-xs">
+            <label for="inputCariTiket" class="sr-only">Cari tiket konsultasi</label>
+            <i class="fa-solid fa-magnifying-glass text-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+            <input id="inputCariTiket"
+                   type="search"
+                   oninput="filterAdminTable('inputCariTiket', 'tbodyKonsultasi')"
+                   placeholder="Cari tiket, nama, atau keluhan…"
+                   class="w-full h-10 pl-9 pr-3.5 rounded-lg bg-surface border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
         </div>
 
-        @foreach($dataKonsultasi as $k)
-        <div id="modalBalas{{ $k->id }}" class="fixed inset-0 z-[100] flex items-center justify-center modal-overlay bg-black/80 p-4">
-            <div class="bg-[#09090b] border border-white/10 rounded-2xl w-full max-w-2xl shadow-2xl modal-content flex flex-col max-h-[90vh]">
-                
-                <div class="px-8 py-5 border-b border-white/5 flex justify-between items-center bg-white/[0.02] flex-shrink-0">
+        <section class="bg-surface border border-line rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#FAFAF9] border-b border-line text-xs font-semibold text-muted">
+                            <th class="py-3 px-4 sm:px-5 text-center whitespace-nowrap">Kode Tiket</th>
+                            <th class="py-3 px-4 min-w-[180px]">Pelanggan</th>
+                            <th class="py-3 px-4 min-w-[240px]">Kendala / Keluhan</th>
+                            <th class="py-3 px-4 text-center whitespace-nowrap">Status</th>
+                            <th class="py-3 px-4 sm:px-5 w-28 text-center whitespace-nowrap">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyKonsultasi" class="divide-y divide-line text-sm">
+                        @forelse($dataKonsultasi as $k)
+                            <tr data-search-row class="hover:bg-[#FAFAF9] transition-colors">
+                                <td class="py-3.5 px-4 sm:px-5 text-center font-mono text-xs font-medium text-ink whitespace-nowrap tabular-nums">{{ $k->kode_tiket }}</td>
+                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                    <div class="font-semibold text-ink">{{ $k->pelanggan->nama_lengkap ?? 'Pelanggan Dihapus' }}</div>
+                                    <div class="font-mono text-[11px] text-muted mt-0.5 tabular-nums">{{ $k->created_at ? date('d M Y, H:i', strtotime($k->created_at)) : '-' }}</div>
+                                </td>
+                                <td class="py-3.5 px-4">
+                                    <div class="font-semibold text-ink text-sm">{{ $k->judul_kendala }}</div>
+                                    <p class="text-xs text-muted truncate max-w-[280px] mt-0.5">{{ $k->pesan_pelanggan }}</p>
+                                </td>
+                                <td class="py-3.5 px-4 text-center whitespace-nowrap">
+                                    @if($k->status === 'pending')
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-brand-tint border border-[#FED7AA] text-brand-ink text-xs font-semibold">Pending</span>
+                                    @elseif($k->status === 'dibalas')
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200 text-blue-800 text-xs font-semibold">Dibalas</span>
+                                    @else
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">Selesai</span>
+                                    @endif
+                                </td>
+                                <td class="py-3.5 px-4 sm:px-5">
+                                    <div class="flex items-center justify-center gap-1.5">
+                                        <button type="button"
+                                                onclick="openAdminModal('modalBalas{{ $k->id }}')"
+                                                aria-label="Buka tiket {{ $k->kode_tiket }}"
+                                                title="Lihat / tindak lanjuti tiket"
+                                                class="w-9 h-9 rounded-lg border border-line bg-white text-graphite hover:border-brand hover:bg-brand-tint hover:text-brand-ink inline-flex items-center justify-center transition-colors">
+                                            <i class="fa-solid fa-reply text-xs" aria-hidden="true"></i>
+                                        </button>
+                                        <button type="button"
+                                                onclick="openAdminModal('modalHapusTiket{{ $k->id }}')"
+                                                aria-label="Hapus tiket {{ $k->kode_tiket }}"
+                                                title="Hapus tiket"
+                                                class="w-9 h-9 rounded-lg border border-line bg-white text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-700 inline-flex items-center justify-center transition-colors">
+                                            <i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="py-16 text-center">
+                                    <div class="w-12 h-12 rounded-full bg-paper border border-line flex items-center justify-center mx-auto mb-3 text-muted">
+                                        <i class="fa-solid fa-inbox" aria-hidden="true"></i>
+                                    </div>
+                                    <p class="font-display font-bold text-ink">Belum ada riwayat tiket</p>
+                                    <p class="text-sm text-muted mt-1">Arsip konsultasi lama akan tampil di sini.</p>
+                                </td>
+                            </tr>
+                        @endforelse
+                        <tr data-search-empty class="hidden">
+                            <td colspan="5" class="py-10 text-center text-sm text-muted">Tidak ada tiket yang cocok dengan pencarian.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-5 py-3.5 border-t border-line bg-[#FAFAF9] text-xs text-muted tabular-nums">
+                Total arsip tiket: <strong class="text-ink">{{ count($dataKonsultasi) }}</strong>
+            </div>
+        </section>
+    </div>
+@endsection
+
+@section('modals')
+    @foreach($dataKonsultasi as $k)
+        @php
+            $rawWa = $k->pelanggan->no_wa ?? '';
+            $waDigits = preg_replace('/\D/', '', $rawWa);
+            if (str_starts_with($waDigits, '0')) {
+                $waDigits = '62' . substr($waDigits, 1);
+            }
+            $namaPlg = $k->pelanggan->nama_lengkap ?? 'Pelanggan';
+            $waText = 'Halo ' . $namaPlg . ', menindaklanjuti tiket #' . $k->kode_tiket . ' (' . $k->judul_kendala . ') di Bengkel Mas Das Balai Karya. ';
+            $waUrl = $waDigits ? 'https://wa.me/' . $waDigits . '?text=' . rawurlencode($waText) : '';
+        @endphp
+
+        <div id="modalBalas{{ $k->id }}" class="admin-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modalBalasTitle{{ $k->id }}" aria-hidden="true">
+            <div class="admin-modal-panel bg-surface border border-line rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-xl overflow-hidden">
+                <div class="px-5 sm:px-6 py-4 border-b border-line flex items-start justify-between gap-4 bg-[#FAFAF9] shrink-0">
                     <div>
-                        <h3 class="font-jakarta font-bold text-white text-lg">Respon Tiket #{{ $k->kode_tiket }}</h3>
-                        <p class="text-xs text-zinc-500 font-medium mt-1">Kustomer: <b class="text-zinc-300">{{ $k->pelanggan->nama_lengkap ?? 'Unknown' }}</b> ({{ $k->pelanggan->no_wa ?? '-' }})</p>
+                        <h2 id="modalBalasTitle{{ $k->id }}" class="font-display font-bold text-ink text-lg">Tiket #{{ $k->kode_tiket }}</h2>
+                        <p class="text-xs text-muted mt-0.5 tabular-nums">
+                            <strong class="text-ink">{{ $k->pelanggan->nama_lengkap ?? 'Tidak diketahui' }}</strong> ({{ $rawWa !== '' ? $rawWa : '-' }})
+                        </p>
                     </div>
-                    <button onclick="toggleModal('modalBalas{{ $k->id }}')" class="text-zinc-500 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
+                    <button type="button" onclick="closeAdminModal('modalBalas{{ $k->id }}')" aria-label="Tutup modal" class="w-9 h-9 rounded-lg text-muted hover:bg-paper hover:text-ink flex items-center justify-center transition-colors shrink-0">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
                 </div>
-                
-                <div class="p-8 overflow-y-auto space-y-6">
-                    <div class="bg-white/[0.02] border border-white/5 p-5 rounded-xl">
-                        <div class="flex items-center gap-2 mb-2">
-                            <i class="fa-solid fa-circle-user text-zinc-500"></i>
-                            <h4 class="font-jakarta font-bold text-white text-sm">{{ $k->judul_kendala }}</h4>
-                        </div>
-                        <p class="text-sm text-zinc-400 leading-relaxed">"{{ $k->pesan_pelanggan }}"</p>
-                        
+
+                <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
+                    <div class="bg-paper border border-line rounded-lg p-4">
+                        <h3 class="font-semibold text-ink text-sm mb-1.5">{{ $k->judul_kendala }}</h3>
+                        <p class="text-sm text-muted leading-relaxed whitespace-pre-line break-words">{{ $k->pesan_pelanggan }}</p>
+
                         @if($k->gambar_kendala)
-                        <div class="mt-4 pt-4 border-t border-white/5">
-                            <p class="text-xs font-bold text-zinc-500 uppercase tracking-widest mb-3"><i class="fa-solid fa-image mr-1"></i> Lampiran Foto Kendala:</p>
-                            <a href="{{ asset('storage/' . $k->gambar_kendala) }}" target="_blank" class="block w-fit">
-                                <img src="{{ asset('storage/' . $k->gambar_kendala) }}" alt="Foto Kendala" class="rounded-xl max-h-48 border border-white/10 hover:border-indigo-500/50 transition-all shadow-lg object-cover">
-                            </a>
-                        </div>
+                            <div class="mt-4 pt-3 border-t border-line">
+                                <p class="text-xs font-semibold text-muted mb-2">Lampiran Foto Kendala</p>
+                                <a href="{{ asset('storage/' . $k->gambar_kendala) }}" target="_blank" rel="noopener noreferrer" class="inline-block">
+                                    <img src="{{ asset('storage/' . $k->gambar_kendala) }}"
+                                         alt="Foto kendala untuk tiket {{ $k->kode_tiket }}"
+                                         width="320"
+                                         height="192"
+                                         loading="lazy"
+                                         class="rounded-lg max-h-48 w-auto border border-line hover:border-brand transition-colors object-cover">
+                                </a>
+                            </div>
                         @endif
                     </div>
 
                     <form action="{{ route('admin.konsultasi.balas', $k->id) }}" method="POST" class="space-y-4">
                         @csrf
                         @method('PUT')
-                        
                         <div>
-                            <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Balasan Admin (Mas Das)</label>
-                            <textarea name="balasan_admin" rows="4" required placeholder="Ketik jawaban atau estimasi biaya/waktu pengerjaan di sini..." class="w-full input-dark rounded-xl px-5 py-4 font-jakarta text-sm resize-none">{{ $k->balasan_admin }}</textarea>
+                            <label for="balasan-{{ $k->id }}" class="block text-xs font-semibold text-ink mb-1.5">Catatan / Balasan Admin</label>
+                            <textarea id="balasan-{{ $k->id }}"
+                                      name="balasan_admin"
+                                      rows="4"
+                                      required
+                                      placeholder="Catat hasil tindak lanjut atau estimasi pengerjaan…"
+                                      class="w-full p-3 rounded-lg bg-[#FAFAF9] border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors resize-none">{{ $k->balasan_admin }}</textarea>
+                            <p class="text-[11px] text-muted mt-1.5">Catatan disimpan sebagai arsip. Untuk menghubungi pelanggan langsung, gunakan tombol WhatsApp.</p>
                         </div>
+                        <div class="flex flex-wrap items-center justify-between gap-2.5">
+                            @if($waUrl)
+                                <a href="{{ $waUrl }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="h-10 px-4 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[#15803D] text-sm font-semibold inline-flex items-center gap-2 transition-colors">
+                                    <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
+                                    <span>Hubungi via WA</span>
+                                </a>
+                            @else
+                                <span></span>
+                            @endif
 
-                        <div class="pt-4 flex justify-end gap-3">
-                            <button type="submit" class="bg-gradient-to-r from-emerald-600 to-emerald-500 hover:from-emerald-500 hover:to-emerald-400 text-white px-8 py-3 rounded-xl text-sm font-bold shadow-[0_0_15px_rgba(16,185,129,0.3)] transition-all flex items-center gap-2">
-                                <i class="fa-solid fa-check-double"></i> Kirim & Selesaikan Tiket
-                            </button>
+                            <div class="flex items-center gap-2.5">
+                                <button type="button" onclick="closeAdminModal('modalBalas{{ $k->id }}')" class="h-10 px-4 rounded-lg border border-line bg-white hover:bg-paper text-ink text-sm font-medium transition-colors">Batal</button>
+                                <button type="submit" class="h-10 px-5 rounded-lg bg-brand hover:bg-brand-hover text-ink text-sm font-bold inline-flex items-center gap-2 transition-colors">
+                                    <i class="fa-solid fa-check-double text-xs" aria-hidden="true"></i>
+                                    <span>Simpan &amp; Selesaikan</span>
+                                </button>
+                            </div>
                         </div>
                     </form>
                 </div>
             </div>
         </div>
-        @endforeach
 
-    </main>
-
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        AOS.init({ once: true, offset: 20 });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const links = document.querySelectorAll('aside a[href]');
-            links.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    const targetUrl = this.href;
-                    if (targetUrl && !targetUrl.includes('#') && !this.hasAttribute('onclick')) {
-                        e.preventDefault(); document.body.classList.add('page-leaving'); 
-                        setTimeout(() => { window.location.href = targetUrl; }, 300);
-                    }
-                });
-            });
-        });
-
-        function toggleModal(modalID) {
-            const modal = document.getElementById(modalID);
-            modal.classList.toggle('active');
-        }
-
-        function cariLive() {
-            let input = document.getElementById("inputCariTiket");
-            let filter = input.value.toLowerCase();
-            let tbody = document.getElementById("tabelTargetPencarian");
-            let tr = tbody.getElementsByTagName("tr");
-
-            for (let i = 0; i < tr.length; i++) {
-                if (tr[i].getElementsByTagName("td").length === 1) {
-                    continue;
-                }
-                
-                let rowText = tr[i].textContent || tr[i].innerText;
-                if (rowText.toLowerCase().indexOf(filter) > -1) {
-                    tr[i].style.display = "";
-                } else {
-                    tr[i].style.display = "none";
-                }
-            }
-        }
-    </script>
-</body>
-</html>
+        <div id="modalHapusTiket{{ $k->id }}" class="admin-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modalHapusTiketTitle{{ $k->id }}" aria-hidden="true">
+            <div class="admin-modal-panel bg-surface border border-line rounded-xl w-full max-w-sm shadow-xl overflow-hidden">
+                <div class="p-6 text-center">
+                    <div class="w-12 h-12 rounded-full bg-red-50 border border-red-200 text-red-700 flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    </div>
+                    <h2 id="modalHapusTiketTitle{{ $k->id }}" class="font-display font-bold text-ink text-lg">Hapus Riwayat Tiket?</h2>
+                    <p class="text-sm text-muted mt-2">
+                        Tiket <strong class="text-ink font-mono">#{{ $k->kode_tiket }}</strong> akan dihapus permanen dari arsip.
+                    </p>
+                </div>
+                <div class="px-5 py-4 border-t border-line bg-[#FAFAF9] flex gap-2.5">
+                    <button type="button" onclick="closeAdminModal('modalHapusTiket{{ $k->id }}')" class="flex-1 h-10 rounded-lg border border-line bg-white hover:bg-paper text-ink text-sm font-medium transition-colors">Batal</button>
+                    <form action="{{ route('admin.konsultasi.destroy', $k->id) }}" method="POST" class="flex-1">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="w-full h-10 rounded-lg bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition-colors">Hapus</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endforeach
+@endsection

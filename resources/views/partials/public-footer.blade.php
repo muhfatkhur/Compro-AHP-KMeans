@@ -1,18 +1,18 @@
-<footer class="bg-ink text-[#D1D5DB] pt-12 sm:pt-14 pb-20 sm:pb-10">
+<footer class="bg-ink text-[#D6D3D1] pt-12 sm:pt-14 pb-20 sm:pb-10">
   <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10">
     <div class="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-9 sm:gap-10 pb-10 border-b border-white/10">
       <div class="col-span-2 lg:col-span-5">
-        <div class="bg-[#FAFAF9] px-3 py-2 rounded-md inline-flex items-center mb-4">
+        <div class="keep-light bg-[#FAFAF9] px-3 py-2 rounded-md inline-flex items-center mb-4">
           <img src="{{ asset('images/logo-hd.png') }}" alt="Logo Mas Das Balai Karya" class="h-9 sm:h-10 w-auto object-contain">
         </div>
-        <p class="text-sm text-[#9CA3AF] leading-relaxed max-w-sm">
+        <p class="text-sm text-[#A8A29E] leading-relaxed max-w-sm">
           Bengkel spesialis pembuatan, modifikasi, dan perawatan mesin produksi mie untuk UMKM hingga industri di seluruh Indonesia.
         </p>
       </div>
 
       <div class="col-span-1 lg:col-span-2">
         <h3 class="text-sm font-semibold text-white mb-3.5">Halaman</h3>
-        <ul class="space-y-2.5 text-sm text-[#9CA3AF]">
+        <ul class="space-y-2.5 text-sm text-[#A8A29E]">
           <li><a href="{{ route('beranda') }}" class="hover:text-white transition-colors">Beranda</a></li>
           <li><a href="{{ route('layanan') }}" class="hover:text-white transition-colors">Layanan</a></li>
           <li><a href="{{ route('produk') }}" class="hover:text-white transition-colors">Katalog</a></li>
@@ -23,7 +23,7 @@
 
       <div class="col-span-1 lg:col-span-2 lg:order-last">
         <h3 class="text-sm font-semibold text-white mb-3.5">Sosial</h3>
-        <ul class="space-y-2.5 text-sm text-[#9CA3AF]">
+        <ul class="space-y-2.5 text-sm text-[#A8A29E]">
           <li><a href="https://www.instagram.com/bengkel_masdasbalaikarya?igsh=MXNlcTJ1NHlvZWZpOA" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Instagram</a></li>
           <li><a href="https://www.tiktok.com/@bengkel.mas.das?_r=1&_t=ZS-97Q0SDmSG19" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">TikTok</a></li>
           <li><a href="https://youtube.com/@masdasbalaikarya6466?si=Fan_B3LuR54TIXVE" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">YouTube</a></li>
@@ -33,7 +33,7 @@
 
       <div class="col-span-2 lg:col-span-3">
         <h3 class="text-sm font-semibold text-white mb-3.5">Jam Operasional</h3>
-        <ul class="space-y-2 text-sm font-mono tabular-nums text-[#9CA3AF]">
+        <ul class="space-y-2 text-sm font-mono tabular-nums text-[#A8A29E]">
           <li class="flex justify-between gap-4 border-b border-white/10 pb-2"><span class="text-white">Sen–Jum</span><span>08:00–17:00</span></li>
           <li class="flex justify-between gap-4 border-b border-white/10 pb-2"><span class="text-white">Sabtu</span><span>08:00–14:00</span></li>
           <li class="flex justify-between gap-4"><span class="text-noodle">Minggu</span><span>Tutup</span></li>
@@ -41,7 +41,7 @@
       </div>
     </div>
 
-    <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-[#9CA3AF]">
+    <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-[#A8A29E]">
       <p>&copy; 2026 Bengkel Mas Das Balai Karya</p>
       <p class="font-mono tabular-nums">+62 856-4221-9597</p>
     </div>
@@ -103,4 +103,6 @@
     }
   })();
 </script>
+@include('partials.wa-tracker')
+@include('partials.theme-switcher')
 

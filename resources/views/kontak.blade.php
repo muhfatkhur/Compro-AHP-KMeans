@@ -16,7 +16,7 @@
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08] text-white mb-4">
           Hubungi Bengkel Mas Das
         </h1>
-        <p class="text-base sm:text-lg text-[#D1D5DB] max-w-2xl leading-relaxed">
+        <p class="text-base sm:text-lg text-[#D6D3D1] max-w-2xl leading-relaxed">
           Tidak perlu daftar akun. Kirim pertanyaan harga, kebutuhan mesin, atau kendala servis langsung lewat form di bawah atau chat WhatsApp.
         </p>
       </div>
@@ -111,7 +111,21 @@
                 <label for="no_wa" class="block text-sm font-semibold text-ink mb-1.5">Nomor WhatsApp</label>
                 <input id="no_wa" name="no_wa" type="tel" value="{{ old('no_wa') }}" required
                        placeholder="Contoh: 0812xxxxxxxx"
-                       class="w-full h-12 px-4 rounded-md bg-paper border border-line text-base font-mono tabular-nums text-ink placeholder:text-[#9CA3AF] placeholder:font-sans">
+                       class="w-full h-12 px-4 rounded-md bg-paper border border-line text-base font-mono tabular-nums text-ink placeholder:text-[#A8A29E] placeholder:font-sans">
+              </div>
+
+              <div>
+                <label for="topik" class="block text-sm font-semibold text-ink mb-1.5">Topik Pertanyaan</label>
+                <select id="topik" name="topik"
+                        class="w-full h-12 px-4 rounded-md bg-paper border border-line text-base text-ink">
+                  @php
+                    $topikList = ['Beli Mesin', 'Servis / Perbaikan', 'Suku Cadang', 'Custom Order', 'Konsultasi Umum'];
+                    $selectedTopik = old('topik', 'Konsultasi Umum');
+                  @endphp
+                  @foreach($topikList as $opt)
+                    <option value="{{ $opt }}" {{ $selectedTopik === $opt ? 'selected' : '' }}>{{ $opt }}</option>
+                  @endforeach
+                </select>
               </div>
 
               <div>

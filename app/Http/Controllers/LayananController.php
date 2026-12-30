@@ -22,6 +22,10 @@ class LayananController extends Controller
 
     public function store(Request $request)
     {
+        if (!Auth::check()) {
+            return redirect()->route('admin.login');
+        }
+
         $request->validate([
             'nama_layanan' => 'required|string|max:255',
             'deskripsi' => 'required|string',
@@ -34,8 +38,8 @@ class LayananController extends Controller
         }
 
         DB::table('layanan')->insert([
-            'nama_layanan' => $request->nama_layanan,
-            'deskripsi' => $request->deskripsi,
+            'nama_layanan' => trim($request->nama_layanan),
+            'deskripsi' => trim($request->deskripsi),
             'gambar' => $gambarPath,
             'created_at' => now(),
             'updated_at' => now()
@@ -46,13 +50,21 @@ class LayananController extends Controller
 
     public function update(Request $request, $id)
     {
+        if (!Auth::check()) {
+            return redirect()->route('admin.login');
+        }
+
+        $layanan = DB::table('layanan')->where('id', $id)->first();
+        if (!$layanan) {
+            return redirect()->route('admin.layanan');
+        }
+
         $request->validate([
             'nama_layanan' => 'required|string|max:255',
             'deskripsi' => 'required|string',
             'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048'
         ]);
 
-        $layanan = DB::table('layanan')->where('id', $id)->first();
         $gambarPath = $layanan->gambar;
 
         if ($request->hasFile('gambar')) {
@@ -63,8 +75,8 @@ class LayananController extends Controller
         }
 
         DB::table('layanan')->where('id', $id)->update([
-            'nama_layanan' => $request->nama_layanan,
-            'deskripsi' => $request->deskripsi,
+            'nama_layanan' => trim($request->nama_layanan),
+            'deskripsi' => trim($request->deskripsi),
             'gambar' => $gambarPath,
             'updated_at' => now()
         ]);
@@ -74,7 +86,14 @@ class LayananController extends Controller
 
     public function destroy($id)
     {
+        if (!Auth::check()) {
+            return redirect()->route('admin.login');
+        }
+
         $layanan = DB::table('layanan')->where('id', $id)->first();
+        if (!$layanan) {
+            return redirect()->route('admin.layanan');
+        }
 
         if ($layanan->gambar && Storage::disk('public')->exists($layanan->gambar)) {
             Storage::disk('public')->delete($layanan->gambar);

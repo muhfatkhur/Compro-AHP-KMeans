@@ -24,12 +24,16 @@ class ProdukController extends Controller
 
     public function storeKategori(Request $request)
     {
+        if (!Auth::check()) {
+            return redirect()->route('admin.login');
+        }
+
         $request->validate([
             'nama_kategori' => 'required|string|max:255'
         ]);
 
         Kategori::create([
-            'nama_kategori' => $request->nama_kategori
+            'nama_kategori' => trim($request->nama_kategori)
         ]);
 
         return redirect()->back()->with('success', 'Kategori baru berhasil ditambahkan.');
@@ -37,10 +41,14 @@ class ProdukController extends Controller
 
     public function store(Request $request)
     {
+        if (!Auth::check()) {
+            return redirect()->route('admin.login');
+        }
+
         $request->validate([
             'nama_produk' => 'required|string|max:255',
-            'kategori_id' => 'required|exists:kategori,id', // Validasi ke tabel 'kategori'
-            'harga' => 'required|numeric',
+            'kategori_id' => 'required|exists:kategori,id',
+            'harga' => 'required|integer|min:0|max:2147483647',
             'deskripsi' => 'required|string',
             'kapasitas' => 'nullable|string|max:120',
             'daya' => 'nullable|string|max:120',
@@ -56,15 +64,15 @@ class ProdukController extends Controller
         }
 
         Penjualan::create([
-            'nama_produk' => $request->nama_produk,
+            'nama_produk' => trim($request->nama_produk),
             'kategori_id' => $request->kategori_id,
-            'harga' => $request->harga,
-            'deskripsi' => $request->deskripsi,
-            'kapasitas' => $request->kapasitas,
-            'daya' => $request->daya,
-            'material' => $request->material,
-            'ukuran_roll' => $request->ukuran_roll,
-            'dimensi' => $request->dimensi,
+            'harga' => (int) $request->harga,
+            'deskripsi' => trim($request->deskripsi),
+            'kapasitas' => filled($request->kapasitas) ? trim($request->kapasitas) : null,
+            'daya' => filled($request->daya) ? trim($request->daya) : null,
+            'material' => filled($request->material) ? trim($request->material) : null,
+            'ukuran_roll' => filled($request->ukuran_roll) ? trim($request->ukuran_roll) : null,
+            'dimensi' => filled($request->dimensi) ? trim($request->dimensi) : null,
             'gambar' => $gambarPath
         ]);
 
@@ -73,10 +81,19 @@ class ProdukController extends Controller
 
     public function update(Request $request, $id)
     {
+        if (!Auth::check()) {
+            return redirect()->route('admin.login');
+        }
+
+        $produk = Penjualan::find($id);
+        if (!$produk) {
+            return redirect()->route('admin.produk');
+        }
+
         $request->validate([
             'nama_produk' => 'required|string|max:255',
-            'kategori_id' => 'required|exists:kategori,id', // Validasi ke tabel 'kategori'
-            'harga' => 'required|numeric',
+            'kategori_id' => 'required|exists:kategori,id',
+            'harga' => 'required|integer|min:0|max:2147483647',
             'deskripsi' => 'required|string',
             'kapasitas' => 'nullable|string|max:120',
             'daya' => 'nullable|string|max:120',
@@ -86,7 +103,6 @@ class ProdukController extends Controller
             'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048'
         ]);
 
-        $produk = Penjualan::findOrFail($id);
         $gambarPath = $produk->gambar;
 
         if ($request->hasFile('gambar')) {
@@ -97,15 +113,15 @@ class ProdukController extends Controller
         }
 
         $produk->update([
-            'nama_produk' => $request->nama_produk,
+            'nama_produk' => trim($request->nama_produk),
             'kategori_id' => $request->kategori_id,
-            'harga' => $request->harga,
-            'deskripsi' => $request->deskripsi,
-            'kapasitas' => $request->kapasitas,
-            'daya' => $request->daya,
-            'material' => $request->material,
-            'ukuran_roll' => $request->ukuran_roll,
-            'dimensi' => $request->dimensi,
+            'harga' => (int) $request->harga,
+            'deskripsi' => trim($request->deskripsi),
+            'kapasitas' => filled($request->kapasitas) ? trim($request->kapasitas) : null,
+            'daya' => filled($request->daya) ? trim($request->daya) : null,
+            'material' => filled($request->material) ? trim($request->material) : null,
+            'ukuran_roll' => filled($request->ukuran_roll) ? trim($request->ukuran_roll) : null,
+            'dimensi' => filled($request->dimensi) ? trim($request->dimensi) : null,
             'gambar' => $gambarPath
         ]);
 
@@ -114,7 +130,14 @@ class ProdukController extends Controller
 
     public function destroy($id)
     {
-        $produk = Penjualan::findOrFail($id);
+        if (!Auth::check()) {
+            return redirect()->route('admin.login');
+        }
+
+        $produk = Penjualan::find($id);
+        if (!$produk) {
+            return redirect()->route('admin.produk');
+        }
 
         if ($produk->gambar && Storage::disk('public')->exists($produk->gambar)) {
             Storage::disk('public')->delete($produk->gambar);

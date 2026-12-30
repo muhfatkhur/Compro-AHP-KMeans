@@ -1,229 +1,119 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data Pelanggan</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    @include('partials.fonts')
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    
-    <style>
-        body { 
-            font-family: var(--font-geist-sans); 
-            background-color: #000000; 
-        }
-        .font-jakarta { font-family: var(--font-outfit); }
-        
-        ::-webkit-scrollbar { width: 4px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 10px; }
+@extends('admin.layout')
 
-        body { animation: enterPage 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0; }
-        @keyframes enterPage { 0% { opacity: 0; transform: scale(0.98); } 100% { opacity: 1; transform: scale(1); } }
-        body.page-leaving { opacity: 0; transform: scale(0.98); transition: all 0.4s ease; }
+@section('title', 'Data Pelanggan')
+@section('page_title', 'Data Pelanggan')
+@section('page_subtitle', 'Daftar pelanggan yang tercatat di sistem bengkel.')
 
-        .ultra-card {
-            background: #09090b;
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.5);
-        }
+@section('content')
+    <div class="space-y-4">
+        <div class="relative w-full sm:max-w-xs">
+            <label for="inputCariPelanggan" class="sr-only">Cari pelanggan</label>
+            <i class="fa-solid fa-magnifying-glass text-muted text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+            <input id="inputCariPelanggan"
+                   type="search"
+                   oninput="filterAdminTable('inputCariPelanggan', 'tbodyPelanggan')"
+                   placeholder="Cari nama atau nomor WA…"
+                   class="w-full h-10 pl-9 pr-3.5 rounded-lg bg-surface border border-line text-base sm:text-sm text-ink placeholder:text-[#A8A29E] focus:border-brand-ink transition-colors">
+        </div>
 
-        .input-dark {
-            background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #ffffff;
-            transition: all 0.3s ease;
-        }
-        .input-dark:focus {
-            border-color: #f97316;
-            box-shadow: 0 0 10px rgba(249, 115, 22, 0.2);
-            outline: none;
-        }
-
-        .modal-overlay {
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease-in-out;
-            backdrop-filter: blur(5px);
-        }
-        .modal-overlay.active {
-            opacity: 1;
-            visibility: visible;
-        }
-        .modal-content {
-            transform: scale(0.95) translateY(20px);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        .modal-overlay.active .modal-content {
-            transform: scale(1) translateY(0);
-        }
-    </style>
-</head>
-<body class="flex h-screen overflow-hidden text-zinc-400 relative">
-
-    @include('admin.sidebar')
-
-    <main class="flex-1 flex flex-col h-screen overflow-hidden relative z-10">
-        <div class="absolute top-0 right-1/4 w-[600px] h-[300px] bg-orange-500/10 blur-[150px] rounded-full pointer-events-none z-0"></div>
-
-        <header class="pt-10 px-10 pb-6 flex justify-between items-end flex-shrink-0 relative z-10 border-b border-white/[0.02] bg-transparent">
-            <div data-aos="fade-right" data-aos-duration="800">
-                <h2 class="text-3xl font-extrabold font-jakarta text-white tracking-tight">Data Pelanggan</h2>
-                <p class="text-zinc-500 text-sm mt-1.5 font-medium">Kelola basis data pelanggan yang berinteraksi dengan sistem.</p>
-            </div>
-            <div data-aos="fade-left" data-aos-duration="800" class="flex items-center gap-4">
-                <div class="relative">
-                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500"></i>
-                    <input type="text" id="inputCariPelanggan" onkeyup="cariLive()" placeholder="Cari data..." class="pl-10 pr-4 py-2.5 rounded-full input-dark w-64 text-sm font-jakarta focus:outline-none">
-                </div>
-            </div>
-        </header>
-
-        <div class="flex-1 overflow-y-auto px-10 pb-10 mt-6 relative z-10">
-            
-            @if(session('success'))
-            <div class="mb-6 bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 px-6 py-4 rounded-xl flex items-center gap-3 font-jakarta font-semibold shadow-lg">
-                <i class="fa-solid fa-circle-check"></i> {{ session('success') }}
-            </div>
-            @endif
-
-            <div data-aos="fade-up" class="ultra-card overflow-hidden">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-white/[0.02] border-b border-white/[0.05]">
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest w-16 text-center">ID</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest">Identitas Pelanggan</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest">No. WhatsApp</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest">Demografi</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest text-right">Registrasi</th>
-                                <th class="py-5 px-6 font-jakarta text-zinc-300 font-bold text-xs uppercase tracking-widest text-center w-32">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabelTargetPencarian" class="divide-y divide-white/[0.02]">
-                            
-                            @forelse($dataPelanggan as $index => $p)
-                            <tr class="hover:bg-white/[0.02] transition-colors group">
-                                <td class="py-5 px-6 text-sm font-medium text-zinc-500 text-center">#{{ $p->id }}</td>
-                                <td class="py-5 px-6">
-                                    <div class="font-bold text-white text-base tracking-wide">{{ $p->nama_lengkap }}</div>
+        <section class="bg-surface border border-line rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-[#FAFAF9] border-b border-line text-xs font-semibold text-muted">
+                            <th class="py-3 px-4 sm:px-5 w-16 text-center whitespace-nowrap">ID</th>
+                            <th class="py-3 px-4 min-w-[180px]">Nama Pelanggan</th>
+                            <th class="py-3 px-4 whitespace-nowrap">WhatsApp</th>
+                            <th class="py-3 px-4 whitespace-nowrap">Demografi</th>
+                            <th class="py-3 px-4 text-right whitespace-nowrap">Tercatat</th>
+                            <th class="py-3 px-4 sm:px-5 w-24 text-center whitespace-nowrap">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyPelanggan" class="divide-y divide-line text-sm">
+                        @forelse($dataPelanggan as $p)
+                            @php
+                                $waDigits = preg_replace('/\D/', '', $p->no_wa ?? '');
+                                if (str_starts_with($waDigits, '0')) {
+                                    $waDigits = '62' . substr($waDigits, 1);
+                                }
+                            @endphp
+                            <tr data-search-row class="hover:bg-[#FAFAF9] transition-colors">
+                                <td class="py-3.5 px-4 sm:px-5 text-center font-mono text-xs text-muted tabular-nums">#{{ $p->id }}</td>
+                                <td class="py-3.5 px-4 font-semibold text-ink whitespace-nowrap">{{ $p->nama_lengkap }}</td>
+                                <td class="py-3.5 px-4 whitespace-nowrap">
+                                    @if($waDigits)
+                                        <a href="https://wa.me/{{ $waDigits }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer"
+                                           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-brand-tint border border-[#FED7AA] text-xs font-mono font-medium text-brand-ink hover:underline tabular-nums">
+                                            <i class="fa-brands fa-whatsapp text-[#15803D]" aria-hidden="true"></i>
+                                            <span>{{ $p->no_wa }}</span>
+                                        </a>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
                                 </td>
-                                <td class="py-5 px-6">
-                                    <span class="bg-orange-500/10 border border-orange-500/20 text-orange-400 px-3 py-1.5 rounded-lg text-xs font-bold tracking-wider">
-                                        <i class="fa-brands fa-whatsapp mr-1"></i> {{ $p->no_wa }}
-                                    </span>
+                                <td class="py-3.5 px-4 text-muted whitespace-nowrap tabular-nums">
+                                    {{ $p->usia ?? '-' }} thn <span class="mx-1.5 text-line">/</span> {{ $p->jenis_kelamin ?? '-' }}
                                 </td>
-                                <td class="py-5 px-6 text-sm text-zinc-400 font-medium">
-                                    {{ $p->usia ?? '-' }} Thn <span class="mx-2 text-zinc-600">|</span> {{ $p->jenis_kelamin ?? '-' }}
-                                </td>
-                                <td class="py-5 px-6 text-sm text-zinc-500 font-medium text-right">
+                                <td class="py-3.5 px-4 text-right font-mono text-xs text-muted whitespace-nowrap tabular-nums">
                                     {{ $p->created_at ? date('d M Y', strtotime($p->created_at)) : '-' }}
                                 </td>
-                                <td class="py-5 px-6 flex justify-center gap-2">
-                                    <button onclick="toggleModal('modalHapus{{ $p->id }}')" class="w-9 h-9 rounded-lg bg-white/5 text-zinc-400 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30 border border-transparent flex items-center justify-center transition-all" title="Hapus Data">
-                                        <i class="fa-solid fa-trash text-sm"></i>
+                                <td class="py-3.5 px-4 sm:px-5 text-center">
+                                    <button type="button"
+                                            onclick="openAdminModal('modalHapus{{ $p->id }}')"
+                                            aria-label="Hapus data pelanggan {{ $p->nama_lengkap }}"
+                                            class="w-9 h-9 rounded-lg border border-line bg-white text-muted hover:border-red-300 hover:bg-red-50 hover:text-red-700 inline-flex items-center justify-center transition-colors">
+                                        <i class="fa-solid fa-trash text-xs" aria-hidden="true"></i>
                                     </button>
                                 </td>
                             </tr>
-                            @empty
+                        @empty
                             <tr>
-                                <td colspan="6" class="py-20 text-center">
-                                    <div class="w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mx-auto mb-4 text-zinc-600 text-2xl border border-white/5">
-                                        <i class="fa-regular fa-folder-open"></i>
+                                <td colspan="6" class="py-16 text-center">
+                                    <div class="w-12 h-12 rounded-full bg-paper border border-line flex items-center justify-center mx-auto mb-3 text-muted">
+                                        <i class="fa-regular fa-folder-open" aria-hidden="true"></i>
                                     </div>
-                                    <p class="font-jakarta font-bold text-white text-lg">Basis Data Kosong</p>
-                                    <p class="text-sm text-zinc-500 mt-1">Belum ada  pelanggan yang mendaftar ke sistem.</p>
+                                    <p class="font-display font-bold text-ink">Belum ada data pelanggan</p>
+                                    <p class="text-sm text-muted mt-1">Data pelanggan yang masuk akan tampil di sini.</p>
                                 </td>
                             </tr>
-                            @endforelse
-
-                        </tbody>
-                    </table>
-                </div>
-                
-                <div class="p-5 border-t border-white/[0.05] flex justify-between items-center text-sm text-zinc-500 bg-white/[0.01]">
-                    <span>Total pengguna : <b class="text-white font-jakarta">{{ count($dataPelanggan) }}</b></span>
-                </div>
+                        @endforelse
+                        <tr data-search-empty class="hidden">
+                            <td colspan="6" class="py-10 text-center text-sm text-muted">Tidak ada pelanggan yang cocok dengan pencarian.</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
+            <div class="px-5 py-3.5 border-t border-line bg-[#FAFAF9] text-xs text-muted tabular-nums">
+                Total pelanggan: <strong class="text-ink">{{ count($dataPelanggan) }}</strong>
+            </div>
+        </section>
+    </div>
+@endsection
 
-        </div>
-
-        @foreach($dataPelanggan as $p)
-        <div id="modalHapus{{ $p->id }}" class="fixed inset-0 z-[100] flex items-center justify-center modal-overlay bg-black/80 p-4">
-            <div class="bg-[#09090b] border border-rose-500/20 rounded-2xl w-full max-w-sm shadow-[0_0_40px_rgba(244,63,94,0.1)] modal-content flex flex-col text-center">
-                
-                <div class="p-8">
-                    <div class="w-20 h-20 rounded-full bg-rose-500/10 text-rose-500 flex items-center justify-center mx-auto mb-5 border border-rose-500/20 text-3xl">
-                        <i class="fa-solid fa-triangle-exclamation"></i>
+@section('modals')
+    @foreach($dataPelanggan as $p)
+        <div id="modalHapus{{ $p->id }}" class="admin-modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/55 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="modalHapusPelangganTitle{{ $p->id }}" aria-hidden="true">
+            <div class="admin-modal-panel bg-surface border border-line rounded-xl w-full max-w-sm shadow-xl overflow-hidden">
+                <div class="p-6 text-center">
+                    <div class="w-12 h-12 rounded-full bg-red-50 border border-red-200 text-red-700 flex items-center justify-center mx-auto mb-4">
+                        <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                     </div>
-                    <h3 class="font-jakarta font-extrabold text-white text-xl mb-2">Hapus Pelanggan?</h3>
-                    <p class="text-sm text-zinc-400 font-medium leading-relaxed">
-                        Anda yakin ingin menghapus data <b class="text-white">{{ $p->nama_lengkap }}</b> secara permanen? Akun ini tidak akan bisa login kembali.
+                    <h2 id="modalHapusPelangganTitle{{ $p->id }}" class="font-display font-bold text-ink text-lg">Hapus Pelanggan?</h2>
+                    <p class="text-sm text-muted mt-2">
+                        Data <strong class="text-ink">{{ $p->nama_lengkap }}</strong> akan dihapus permanen dari daftar pelanggan.
                     </p>
                 </div>
-                
-                <div class="px-6 py-5 border-t border-white/5 bg-white/[0.02] flex gap-3">
-                    <button type="button" onclick="toggleModal('modalHapus{{ $p->id }}')" class="flex-1 bg-white/5 hover:bg-white/10 text-white px-4 py-2.5 rounded-xl text-sm font-bold transition-colors">Batal</button>
-                    
+                <div class="px-5 py-4 border-t border-line bg-[#FAFAF9] flex gap-2.5">
+                    <button type="button" onclick="closeAdminModal('modalHapus{{ $p->id }}')" class="flex-1 h-10 rounded-lg border border-line bg-white hover:bg-paper text-ink text-sm font-medium transition-colors">Batal</button>
                     <form action="{{ route('admin.pelanggan.destroy', $p->id) }}" method="POST" class="flex-1">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-500 text-white px-4 py-2.5 rounded-xl text-sm font-bold shadow-[0_0_15px_rgba(244,63,94,0.3)] transition-colors">Ya, Hapus</button>
+                        <button type="submit" class="w-full h-10 rounded-lg bg-red-700 hover:bg-red-800 text-white text-sm font-semibold transition-colors">Hapus</button>
                     </form>
                 </div>
-
             </div>
         </div>
-        @endforeach
-
-    </main>
-
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        AOS.init({ once: true, offset: 20 });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const links = document.querySelectorAll('aside a[href]');
-            links.forEach(link => {
-                link.addEventListener('click', function(e) {
-                    const targetUrl = this.href;
-                    if (targetUrl && !targetUrl.includes('#') && !this.hasAttribute('onclick')) {
-                        e.preventDefault(); 
-                        document.body.classList.add('page-leaving'); 
-                        setTimeout(() => { window.location.href = targetUrl; }, 300);
-                    }
-                });
-            });
-        });
-
-        function toggleModal(modalID) {
-            const modal = document.getElementById(modalID);
-            modal.classList.toggle('active');
-        }
-
-        function cariLive() {
-            let input = document.getElementById("inputCariPelanggan");
-            let filter = input.value.toLowerCase();
-            let tbody = document.getElementById("tabelTargetPencarian");
-            let tr = tbody.getElementsByTagName("tr");
-
-            for (let i = 0; i < tr.length; i++) {
-                if (tr[i].getElementsByTagName("td").length === 1) {
-                    continue;
-                }
-                
-                let rowText = tr[i].textContent || tr[i].innerText;
-                if (rowText.toLowerCase().indexOf(filter) > -1) {
-                    tr[i].style.display = "";
-                } else {
-                    tr[i].style.display = "none";
-                }
-            }
-        }
-    </script>
-</body>
-</html>
+    @endforeach
+@endsection

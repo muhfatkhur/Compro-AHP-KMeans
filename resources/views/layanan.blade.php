@@ -16,7 +16,7 @@
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08] text-white mb-4">
           Layanan &amp; Perawatan
         </h1>
-        <p class="text-base sm:text-lg text-[#D1D5DB] max-w-2xl leading-relaxed">
+        <p class="text-base sm:text-lg text-[#D6D3D1] max-w-2xl leading-relaxed">
           Perbaikan ringan hingga servis besar, dikerjakan langsung oleh tim teknisi Bengkel Mas Das Balai Karya dengan estimasi biaya terbuka sebelum pengerjaan.
         </p>
       </div>

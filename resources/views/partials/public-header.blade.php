@@ -10,7 +10,7 @@
 @endphp
 <header id="site-header" class="sticky top-0 z-50 bg-[#FAFAF9]/95 backdrop-blur-md border-b border-line">
   <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 h-[68px] sm:h-[72px] flex items-center justify-between gap-4 sm:gap-6">
-    <a href="{{ route('beranda') }}" class="inline-flex items-center shrink-0" aria-label="Bengkel Mas Das Balai Karya">
+    <a href="{{ route('beranda') }}" class="logo-frame inline-flex items-center shrink-0" aria-label="Bengkel Mas Das Balai Karya">
       <img src="{{ asset('images/logo-hd.png') }}" alt="Logo Bengkel Mas Das Balai Karya" class="h-8 sm:h-10 w-auto object-contain">
     </a>
 

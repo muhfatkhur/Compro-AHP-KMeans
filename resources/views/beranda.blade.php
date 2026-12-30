@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#111827">
+  <meta name="theme-color" content="#111110">
   <title>Bengkel Mas Das Balai Karya — Spesialis Mesin Mie</title>
   <meta name="description" content="Pembuatan, modifikasi, dan servis mesin produksi mie untuk UMKM hingga pabrik di seluruh Indonesia.">
   <meta property="og:type" content="website">
@@ -12,12 +12,15 @@
   <meta property="og:title" content="Bengkel Mas Das Balai Karya — Spesialis Mesin Mie">
   <meta property="og:description" content="Pembuatan, modifikasi, dan servis mesin produksi mie untuk UMKM hingga pabrik di seluruh Indonesia.">
   <meta property="og:url" content="{{ url()->current() }}">
+  <link rel="canonical" href="{{ url()->current() }}">
   <meta property="og:image" content="{{ asset('images/mekanik.jpg') }}">
+  @include('partials.seo-schema')
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Bengkel Mas Das Balai Karya — Spesialis Mesin Mie">
   <meta name="twitter:description" content="Pembuatan, modifikasi, dan servis mesin produksi mie untuk UMKM hingga pabrik di seluruh Indonesia.">
   <meta name="twitter:image" content="{{ asset('images/mekanik.jpg') }}">
   @include('partials.fonts')
+  @include('partials.theme-init')
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.css">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -26,15 +29,15 @@
       theme: {
         extend: {
           colors: {
-            paper: '#F6F6F4',
-            surface: '#FFFFFF',
-            line: '#E2E2DE',
-            gunmetal: '#1F2937',
-            ink: '#111827',
-            muted: '#4B5563',
-            noodle: '#FFB238',
-            'noodle-dark': '#E59A24',
-            'noodle-ink': '#B45309',
+            paper: 'var(--t-paper)',
+            surface: 'var(--t-surface)',
+            line: 'var(--t-line)',
+            gunmetal: 'var(--t-graphite)',
+            ink: 'var(--t-ink)',
+            muted: 'var(--t-muted)',
+            noodle: 'var(--t-brand)',
+            'noodle-dark': 'var(--t-brand-hover)',
+            'noodle-ink': 'var(--t-brand-ink)',
             wa: '#25D366'
           },
           fontFamily: {
@@ -53,8 +56,8 @@
 
     html, body {
       overflow-x: hidden;
-      background-color: #F6F6F4;
-      color: #4B5563;
+      background-color: var(--t-paper);
+      color: var(--t-muted);
       font-family: var(--font-geist-sans);
       -webkit-font-smoothing: antialiased;
     }
@@ -69,7 +72,7 @@
       left: 0;
       height: 2px;
       width: 0%;
-      background-color: #FFB238;
+      background-color: #FE7F0C;
       z-index: 60;
       pointer-events: none;
     }
@@ -79,8 +82,8 @@
     }
 
     #site-header.is-scrolled {
-      box-shadow: 0 1px 16px rgba(17, 24, 39, 0.08);
-      border-color: #D1D5DB;
+      box-shadow: 0 1px 16px rgba(17, 17, 16, 0.08);
+      border-color: #D6D3D1;
     }
 
     /* #9 Smooth Sliding Underline for Nav & Filter Tabs */
@@ -96,7 +99,7 @@
       bottom: 0;
       height: 2px;
       width: 0;
-      background-color: #111827;
+      background-color: var(--t-ink);
       pointer-events: none;
       opacity: 0;
       transition: transform 0.34s var(--ease-calm), width 0.34s var(--ease-calm), opacity 0.2s ease;
@@ -117,7 +120,7 @@
 
     .nav-link.is-active,
     .nav-link:hover {
-      color: #111827;
+      color: var(--t-ink);
     }
 
     .filter-tab {
@@ -128,7 +131,7 @@
 
     .filter-tab.is-active,
     .filter-tab:hover {
-      color: #111827;
+      color: var(--t-ink);
     }
 
     /* #1 Directional Split Reveal + #6 Staggered Wave */
@@ -200,7 +203,7 @@
       right: 0;
       bottom: 0;
       height: 1px;
-      background-color: #E2E2DE;
+      background-color: #E2E0DC;
       transform: scaleX(0);
       transform-origin: left center;
       transition: transform 0.85s var(--ease-calm);
@@ -220,7 +223,7 @@
       content: '';
       position: absolute;
       inset: 0;
-      background-color: var(--curtain-bg, #E2E2DE);
+      background-color: var(--curtain-bg, #E2E0DC);
       transform: scaleX(1);
       transform-origin: right center;
       transition: transform 0.82s var(--ease-calm);
@@ -254,8 +257,8 @@
 
     .product-item:hover {
       transform: translate3d(0, -4px, 0);
-      border-color: #FFB238;
-      box-shadow: 0 16px 32px -18px rgba(17, 24, 39, 0.22);
+      border-color: #FE7F0C;
+      box-shadow: 0 16px 32px -18px rgba(17, 17, 16, 0.22);
     }
 
     .product-item.is-exiting {
@@ -303,9 +306,9 @@
 
     .service-acc[data-open="true"] .service-plus {
       transform: rotate(45deg);
-      border-color: #111827;
-      background-color: #111827;
-      color: #FFFFFF;
+      border-color: var(--t-ink);
+      background-color: var(--t-ink);
+      color: var(--t-surface);
     }
 
     /* 4-Step Connector Line Draw */
@@ -329,7 +332,8 @@
       opacity: 0;
       overflow: hidden;
       pointer-events: none;
-      box-shadow: 0 20px 36px -18px rgba(17, 24, 39, 0.25);
+      overscroll-behavior: contain;
+      box-shadow: 0 20px 36px -18px rgba(17, 17, 16, 0.25);
       transition: max-height 0.34s var(--ease-calm), opacity 0.22s ease;
     }
 
@@ -353,7 +357,8 @@
     #detail-modal {
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.24s ease;
+      overscroll-behavior: contain;
+      transition: opacity 0.22s ease;
     }
 
     #detail-modal.is-open {
@@ -363,8 +368,9 @@
 
     #detail-modal-card {
       opacity: 0;
-      transform: translate3d(0, 22px, 0) scale(0.94);
-      transition: opacity 0.28s ease, transform 0.42s cubic-bezier(0.34, 1.32, 0.64, 1);
+      overscroll-behavior: contain;
+      transform: translate3d(0, 14px, 0) scale(0.975);
+      transition: opacity 0.2s ease, transform 0.26s var(--ease-calm);
     }
 
     #detail-modal.is-open #detail-modal-card {
@@ -374,7 +380,7 @@
 
     a:focus-visible,
     button:focus-visible {
-      outline: 2px solid #B45309;
+      outline: 2px solid #C2410C;
       outline-offset: 2px;
     }
 
@@ -396,7 +402,7 @@
         transform: scaleX(1) !important;
         transition: none !important;
       }
-      .service-acc-body, .service-acc-inner, .service-plus, .product-item {
+      .service-acc-body, .service-acc-inner, .service-plus, .product-item, #detail-modal, #detail-modal-card {
         transition: none !important;
       }
       .product-item.is-entering {
@@ -417,8 +423,8 @@
   <!-- HEADER TERANG (#FAFAF9 menyatu persis dengan background logo-hd.png) -->
   <header id="site-header" class="sticky top-0 z-50 bg-[#FAFAF9]/95 backdrop-blur-md border-b border-line">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 h-[68px] sm:h-[72px] flex items-center justify-between gap-4 sm:gap-6">
-      <a href="#beranda" class="inline-flex items-center shrink-0" aria-label="Bengkel Mas Das Balai Karya">
-        <img src="{{ asset('images/logo-hd.png') }}" alt="Logo Bengkel Mas Das Balai Karya" class="h-8 sm:h-10 w-auto object-contain">
+      <a href="#beranda" class="logo-frame inline-flex items-center shrink-0" aria-label="Bengkel Mas Das Balai Karya">
+        <img src="{{ asset('images/logo-hd.png') }}" alt="Logo Bengkel Mas Das Balai Karya" width="157" height="40" class="h-8 sm:h-10 w-auto object-contain">
       </a>
 
       <nav id="desktop-nav" aria-label="Navigasi utama" class="nav-rail hidden lg:flex items-center gap-8 text-[14px] font-medium text-muted">
@@ -433,12 +439,12 @@
       <div class="flex items-center gap-2.5 shrink-0">
         <a href="https://wa.me/6285642219597" target="_blank" rel="noopener noreferrer"
            class="hidden sm:inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md bg-noodle hover:bg-noodle-dark text-ink text-sm font-semibold transition-colors">
-          <i class="fa-brands fa-whatsapp text-base"></i>
+          <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
           <span>WhatsApp</span>
         </a>
         <button id="menu-btn" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-menu"
                 class="lg:hidden w-11 h-11 rounded-md border border-line bg-white text-ink flex items-center justify-center hover:border-ink transition-colors">
-          <i id="menu-icon" class="fa-solid fa-bars text-sm"></i>
+          <i id="menu-icon" class="fa-solid fa-bars text-sm" aria-hidden="true"></i>
         </button>
       </div>
     </div>
@@ -453,7 +459,7 @@
         <div class="pt-3 pb-1 border-none">
           <a href="https://wa.me/6285642219597" target="_blank" rel="noopener noreferrer"
              class="h-12 w-full rounded-md bg-noodle hover:bg-noodle-dark text-ink text-sm font-bold flex items-center justify-center gap-2 transition-colors">
-            <i class="fa-brands fa-whatsapp text-base"></i>
+            <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
             <span>Chat WhatsApp</span>
           </a>
         </div>
@@ -465,14 +471,14 @@
     <!-- 1. HERO (Full-Bleed Real Workshop Photo/Video + Clean Dark Veil) -->
     <section id="beranda" class="relative bg-ink text-white overflow-hidden">
       <div class="absolute inset-0 overflow-hidden">
-        <img id="hero-backdrop" src="{{ asset('images/mekanik.jpg') }}" alt="Teknisi Bengkel Mas Das Balai Karya"
+        <img id="hero-backdrop" src="{{ asset('images/mekanik.jpg') }}" alt="Teknisi Bengkel Mas Das Balai Karya" width="1500" height="1000" fetchpriority="high"
              class="w-full h-full object-cover object-center scale-[1.04]">
-        <video autoplay loop muted playsinline poster="{{ asset('images/mekanik.jpg') }}" id="hero-video"
-               class="hidden md:block absolute inset-0 w-full h-full object-cover opacity-80">
+        <video autoplay loop muted playsinline poster="{{ asset('images/mekanik.jpg') }}" id="hero-video" aria-hidden="true"
+               class="hidden md:block absolute inset-0 w-full h-full object-cover opacity-75">
           <source src="{{ asset('video/background-web.mp4') }}" type="video/mp4">
         </video>
-        <div class="absolute inset-0 bg-gradient-to-r from-[#111827]/92 via-[#111827]/78 to-[#111827]/42"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#111827]/75 via-transparent to-transparent"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(90deg, rgba(17,17,16,0.93) 0%, rgba(17,17,16,0.82) 50%, rgba(17,17,16,0.42) 100%);"></div>
+        <div class="absolute inset-0" style="background: linear-gradient(0deg, rgba(17,17,16,0.78) 0%, rgba(17,17,16,0) 48%);"></div>
       </div>
 
       <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 pt-14 sm:pt-24 lg:pt-32 pb-12 sm:pb-20">
@@ -484,13 +490,13 @@
             Mesin Mie Kuat.<br>
             Siap Kerja Harian.
           </h1>
-          <p class="text-[15px] sm:text-lg text-[#D1D5DB] leading-relaxed max-w-xl mb-7 sm:mb-9">
+          <p class="text-[15px] sm:text-lg text-[#D6D3D1] leading-relaxed max-w-xl mb-7 sm:mb-9">
             Pembuatan, modifikasi, dan servis mesin produksi mie untuk UMKM hingga pabrik. Rangka tebal, suku cadang jelas, awet dipakai bertahun-tahun.
           </p>
           <div class="flex flex-col sm:flex-row gap-3">
             <a href="https://wa.me/6285642219597" target="_blank" rel="noopener noreferrer"
                class="h-12 px-7 rounded-md bg-noodle hover:bg-noodle-dark text-ink text-[15px] font-bold inline-flex items-center justify-center gap-2 transition-colors">
-              <i class="fa-brands fa-whatsapp text-base"></i>
+              <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
               <span>Tanya Harga</span>
             </a>
             <a href="#produk"
@@ -504,25 +510,25 @@
           <div class="w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap gap-x-6 sm:gap-x-10 lg:gap-x-14 gap-y-5">
             <div class="reveal-up" data-delay="0">
               <p class="font-mono text-2xl sm:text-[28px] font-semibold text-white tabular-nums leading-none">2002</p>
-              <p class="text-xs sm:text-sm text-[#D1D5DB] mt-1.5">Pengalaman mesin mie</p>
+              <p class="text-xs sm:text-sm text-[#D6D3D1] mt-1.5">Pengalaman mesin mie</p>
             </div>
             <div class="reveal-up" data-delay="75">
               <p class="font-mono text-2xl sm:text-[28px] font-semibold text-white tabular-nums leading-none">2020</p>
-              <p class="text-xs sm:text-sm text-[#D1D5DB] mt-1.5">Balai Karya berdiri</p>
+              <p class="text-xs sm:text-sm text-[#D6D3D1] mt-1.5">Balai Karya berdiri</p>
             </div>
             <div class="reveal-up" data-delay="150">
               <p class="font-mono text-2xl sm:text-[28px] font-semibold text-noodle tabular-nums leading-none">500+</p>
-              <p class="text-xs sm:text-sm text-[#D1D5DB] mt-1.5">Unit dirakit &amp; diservis</p>
+              <p class="text-xs sm:text-sm text-[#D6D3D1] mt-1.5">Unit dirakit &amp; diservis</p>
             </div>
             <div class="reveal-up" data-delay="225">
               <p class="font-mono text-2xl sm:text-[28px] font-semibold text-white leading-none">Nasional</p>
-              <p class="text-xs sm:text-sm text-[#D1D5DB] mt-1.5">Pengiriman Indonesia</p>
+              <p class="text-xs sm:text-sm text-[#D6D3D1] mt-1.5">Pengiriman Indonesia</p>
             </div>
           </div>
 
           <button type="button" id="hero-video-btn" aria-label="Jeda video bengkel"
-                  class="hidden md:inline-flex items-center gap-2 h-10 px-3.5 rounded-md border border-white/25 bg-[#111827]/50 hover:bg-[#111827]/80 text-white/90 text-xs font-medium transition-colors">
-            <i id="hero-video-icon" class="fa-solid fa-pause text-[11px]"></i>
+                  class="hidden md:inline-flex items-center gap-2 h-10 px-3.5 rounded-md border border-white/25 bg-[#111110]/50 hover:bg-[#111110]/80 text-white/90 text-xs font-medium transition-colors">
+            <i id="hero-video-icon" class="fa-solid fa-pause text-[11px]" aria-hidden="true"></i>
             <span id="hero-video-label">Jeda video</span>
           </button>
         </div>
@@ -539,8 +545,9 @@
               Layanan &amp; Perawatan
             </h2>
           </div>
-          <a href="{{ route('layanan') }}" class="text-sm font-semibold text-ink hover:text-noodle-ink transition-colors w-fit">
-            Lihat semua layanan &rarr;
+          <a href="{{ route('layanan') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-noodle-ink transition-colors w-fit">
+            <span>Lihat semua layanan</span>
+            <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
           </a>
         </div>
 
@@ -555,10 +562,10 @@
                 <div class="col-span-3 sm:col-span-2 md:col-span-2">
                   <div class="curtain aspect-square w-full max-w-[116px] rounded-lg bg-paper border border-line" data-delay="{{ $index * 70 }}">
                     @if($layanan->gambar)
-                      <img src="{{ asset('storage/' . $layanan->gambar) }}" alt="{{ $layanan->nama_layanan }}" class="hover-zoom w-full h-full object-cover">
+                      <img src="{{ asset('storage/' . $layanan->gambar) }}" alt="{{ $layanan->nama_layanan }}" width="500" height="500" class="hover-zoom w-full h-full object-cover">
                     @else
-                      <div class="w-full h-full flex items-center justify-center text-[#9CA3AF]">
-                        <i class="fa-solid fa-wrench text-xl"></i>
+                      <div class="w-full h-full flex items-center justify-center text-[#A8A29E]">
+                        <i class="fa-solid fa-wrench text-xl" aria-hidden="true"></i>
                       </div>
                     @endif
                   </div>
@@ -573,7 +580,7 @@
 
                 <div class="col-span-2 flex justify-end">
                   <span class="service-plus w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-line text-ink flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-plus text-xs"></i>
+                    <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
                   </span>
                 </div>
               </button>
@@ -587,13 +594,13 @@
                     <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
                       <a href="{{ $servisWa }}" target="_blank" rel="noopener noreferrer"
                          class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md bg-noodle hover:bg-noodle-dark text-ink text-sm font-bold transition-colors whitespace-nowrap">
-                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
                         <span>Tanya via WA</span>
                       </a>
                       <a href="{{ route('kontak') }}"
                          class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md border border-line hover:border-ink text-sm font-semibold text-ink transition-colors whitespace-nowrap">
                         <span>Jadwalkan servis</span>
-                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                        <i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i>
                       </a>
                     </div>
                   </div>
@@ -619,8 +626,9 @@
               Produk Unggulan
             </h2>
           </div>
-          <a href="{{ route('produk') }}" class="text-sm font-semibold text-ink hover:text-noodle-ink transition-colors w-fit">
-            Buka semua katalog &rarr;
+          <a href="{{ route('produk') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink hover:text-noodle-ink transition-colors w-fit">
+            <span>Buka semua katalog</span>
+            <i class="fa-solid fa-arrow-right text-[11px]" aria-hidden="true"></i>
           </a>
         </div>
 
@@ -674,11 +682,11 @@
                       data-specs='@json($modalSpecs)'
                       aria-label="Lihat detail {{ $produk->nama_produk }}">
                 @if($imgUrl)
-                  <img src="{{ $imgUrl }}" alt="{{ $produk->nama_produk }}" loading="lazy"
+                  <img src="{{ $imgUrl }}" alt="{{ $produk->nama_produk }}" width="1000" height="1000" loading="lazy"
                        class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]">
                 @else
-                  <div class="w-full h-full flex items-center justify-center text-[#9CA3AF]">
-                    <i class="fa-solid fa-cube text-4xl"></i>
+                  <div class="w-full h-full flex items-center justify-center text-[#A8A29E]">
+                    <i class="fa-solid fa-cube text-4xl" aria-hidden="true"></i>
                   </div>
                 @endif
               </button>
@@ -723,7 +731,7 @@
                   </button>
                   <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer"
                      class="h-11 px-3 rounded-md bg-noodle hover:bg-noodle-dark text-ink text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
-                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
                     <span>Pesan WA</span>
                   </a>
                 </div>
@@ -754,7 +762,7 @@
             <h2 class="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] leading-[1.14] text-white mb-4 sm:mb-5">
               Dibuat oleh orang bengkel, untuk kerja harian yang berat.
             </h2>
-            <p class="text-[15px] sm:text-base text-[#D1D5DB] leading-relaxed mb-6 sm:mb-8">
+            <p class="text-[15px] sm:text-base text-[#D6D3D1] leading-relaxed mb-6 sm:mb-8">
               Kami mengevaluasi kualitas rangka, ketebalan plat, dan komponen penggerak berdasarkan keluhan nyata pelanggan di lapangan — bukan sekadar mengejar tampilan.
             </p>
             <div class="border-l-2 border-noodle pl-4">
@@ -764,15 +772,19 @@
           </div>
 
           <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-12 gap-4 reveal-right" data-delay="90">
-            <div class="curtain sm:col-span-8 rounded-lg bg-ink aspect-[3/2] sm:aspect-auto" style="--curtain-bg:#111827" data-delay="120">
-              <img id="bengkel-photo" src="{{ asset('images/mekanik.jpg') }}" alt="Mekanik Bengkel Mas Das sedang merakit mesin mie"
+            <div class="curtain sm:col-span-8 rounded-lg bg-ink aspect-[3/2] sm:aspect-auto" style="--curtain-bg:#111110" data-delay="120">
+              <img id="bengkel-photo" src="{{ asset('images/mekanik.jpg') }}" alt="Mekanik Bengkel Mas Das sedang merakit mesin mie" width="1500" height="1000" loading="lazy"
                    class="w-full h-full object-cover will-change-transform">
             </div>
-            <div class="curtain sm:col-span-4 rounded-lg bg-ink aspect-[16/10] sm:aspect-auto sm:min-h-[220px]" style="--curtain-bg:#111827" data-delay="220">
-              <video autoplay loop muted playsinline poster="{{ asset('images/mekanik.jpg') }}"
+            <div class="curtain sm:col-span-4 rounded-lg bg-ink aspect-[16/10] sm:aspect-auto sm:min-h-[220px] relative" style="--curtain-bg:#111110" data-delay="220">
+              <video id="bengkel-video" autoplay loop muted playsinline poster="{{ asset('images/mekanik.jpg') }}" aria-label="Cuplikan area kerja Bengkel Mas Das"
                      class="w-full h-full object-cover">
                 <source src="{{ asset('video/area.mp4') }}" type="video/mp4">
               </video>
+              <button type="button" id="bengkel-video-btn" aria-label="Jeda video area bengkel"
+                      class="absolute bottom-2.5 right-2.5 z-10 w-8 h-8 rounded-md border border-white/25 bg-[#111110]/65 hover:bg-[#111110]/90 text-white flex items-center justify-center transition-colors">
+                <i id="bengkel-video-icon" class="fa-solid fa-pause text-[10px]" aria-hidden="true"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -781,22 +793,22 @@
           <div class="line-draw pt-5 reveal-up" data-delay="0">
             <p class="font-mono text-xs text-noodle mb-2">01</p>
             <h3 class="text-base font-bold text-white mb-2">Bahan Tebal &amp; Rangka Kokoh</h3>
-            <p class="text-sm text-[#D1D5DB] leading-relaxed">Lebih stabil saat produksi tinggi dan tidak cepat aus atau goyang.</p>
+            <p class="text-sm text-[#D6D3D1] leading-relaxed">Lebih stabil saat produksi tinggi dan tidak cepat aus atau goyang.</p>
           </div>
           <div class="line-draw pt-5 reveal-up" data-delay="75">
             <p class="font-mono text-xs text-noodle mb-2">02</p>
             <h3 class="text-base font-bold text-white mb-2">Suku Cadang Terjamin</h3>
-            <p class="text-sm text-[#D1D5DB] leading-relaxed">Perbaikan cepat ketika butuh ganti part tanpa menghentikan usaha terlalu lama.</p>
+            <p class="text-sm text-[#D6D3D1] leading-relaxed">Perbaikan cepat ketika butuh ganti part tanpa menghentikan usaha terlalu lama.</p>
           </div>
           <div class="line-draw pt-5 reveal-up" data-delay="150">
             <p class="font-mono text-xs text-noodle mb-2">03</p>
             <h3 class="text-base font-bold text-white mb-2">Harga Jujur &amp; Terbuka</h3>
-            <p class="text-sm text-[#D1D5DB] leading-relaxed">Estimasi biaya dijelaskan dulu sebelum mesin dibongkar atau dirakit.</p>
+            <p class="text-sm text-[#D6D3D1] leading-relaxed">Estimasi biaya dijelaskan dulu sebelum mesin dibongkar atau dirakit.</p>
           </div>
           <div class="line-draw pt-5 reveal-up" data-delay="225">
             <p class="font-mono text-xs text-noodle mb-2">04</p>
             <h3 class="text-base font-bold text-white mb-2">Pengiriman Seluruh Indonesia</h3>
-            <p class="text-sm text-[#D1D5DB] leading-relaxed">Dikemas rapi dan aman untuk pengiriman luar kota maupun luar pulau.</p>
+            <p class="text-sm text-[#D6D3D1] leading-relaxed">Dikemas rapi dan aman untuk pengiriman luar kota maupun luar pulau.</p>
           </div>
         </div>
       </div>
@@ -813,7 +825,7 @@
         </div>
 
         <div class="relative">
-          <div class="step-line hidden lg:block absolute top-5 left-5 right-5 h-px bg-[#D1D5DB]" aria-hidden="true"></div>
+          <div class="step-line hidden lg:block absolute top-5 left-5 right-5 h-px bg-[#D6D3D1]" aria-hidden="true"></div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative z-10">
             <div class="reveal-up" data-delay="0">
@@ -868,7 +880,7 @@
                   {{ $faq['q'] }}
                 </h3>
                 <span class="service-plus w-9 h-9 rounded-full border border-line text-ink flex items-center justify-center shrink-0">
-                  <i class="fa-solid fa-plus text-xs"></i>
+                  <i class="fa-solid fa-plus text-xs" aria-hidden="true"></i>
                 </span>
               </button>
               <div class="service-acc-body">
@@ -898,7 +910,7 @@
         <div class="flex flex-col sm:flex-row gap-3 shrink-0">
           <a href="https://wa.me/6285642219597" target="_blank" rel="noopener noreferrer"
              class="h-12 px-6 rounded-md bg-gunmetal hover:bg-ink text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors">
-            <i class="fa-brands fa-whatsapp text-base text-noodle"></i>
+            <i class="fa-brands fa-whatsapp text-base text-noodle" aria-hidden="true"></i>
             <span>Hubungi WhatsApp</span>
           </a>
           <a href="{{ route('kontak') }}"
@@ -911,21 +923,21 @@
   </main>
 
   <!-- 6. FOOTER -->
-  <footer class="bg-ink text-[#D1D5DB] pt-12 sm:pt-14 pb-20 sm:pb-10">
+  <footer class="bg-ink text-[#D6D3D1] pt-12 sm:pt-14 pb-20 sm:pb-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10">
       <div class="grid grid-cols-2 lg:grid-cols-12 gap-x-6 gap-y-9 sm:gap-10 pb-10 border-b border-white/10">
         <div class="col-span-2 lg:col-span-5">
-          <div class="bg-[#FAFAF9] px-3 py-2 rounded-md inline-flex items-center mb-4">
-            <img src="{{ asset('images/logo-hd.png') }}" alt="Logo Mas Das Balai Karya" class="h-9 sm:h-10 w-auto object-contain">
+          <div class="keep-light bg-[#FAFAF9] px-3 py-2 rounded-md inline-flex items-center mb-4">
+            <img src="{{ asset('images/logo-hd.png') }}" alt="Logo Mas Das Balai Karya" width="157" height="40" class="h-9 sm:h-10 w-auto object-contain">
           </div>
-          <p class="text-sm text-[#9CA3AF] leading-relaxed max-w-sm">
+          <p class="text-sm text-[#A8A29E] leading-relaxed max-w-sm">
             Bengkel spesialis pembuatan, modifikasi, dan perawatan mesin produksi mie untuk UMKM hingga industri di seluruh Indonesia.
           </p>
         </div>
 
         <div class="col-span-1 lg:col-span-2">
           <h3 class="text-sm font-semibold text-white mb-3.5">Halaman</h3>
-          <ul class="space-y-2.5 text-sm text-[#9CA3AF]">
+          <ul class="space-y-2.5 text-sm text-[#A8A29E]">
             <li><a href="#beranda" class="hover:text-white transition-colors">Beranda</a></li>
             <li><a href="{{ route('layanan') }}" class="hover:text-white transition-colors">Layanan</a></li>
             <li><a href="{{ route('produk') }}" class="hover:text-white transition-colors">Katalog</a></li>
@@ -936,7 +948,7 @@
 
         <div class="col-span-1 lg:col-span-2 lg:order-last">
           <h3 class="text-sm font-semibold text-white mb-3.5">Sosial</h3>
-          <ul class="space-y-2.5 text-sm text-[#9CA3AF]">
+          <ul class="space-y-2.5 text-sm text-[#A8A29E]">
             <li><a href="https://www.instagram.com/bengkel_masdasbalaikarya?igsh=MXNlcTJ1NHlvZWZpOA" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">Instagram</a></li>
             <li><a href="https://www.tiktok.com/@bengkel.mas.das?_r=1&_t=ZS-97Q0SDmSG19" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">TikTok</a></li>
             <li><a href="https://youtube.com/@masdasbalaikarya6466?si=Fan_B3LuR54TIXVE" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">YouTube</a></li>
@@ -946,7 +958,7 @@
 
         <div class="col-span-2 lg:col-span-3">
           <h3 class="text-sm font-semibold text-white mb-3.5">Jam Operasional</h3>
-          <ul class="space-y-2 text-sm font-mono tabular-nums text-[#9CA3AF]">
+          <ul class="space-y-2 text-sm font-mono tabular-nums text-[#A8A29E]">
             <li class="flex justify-between gap-4 border-b border-white/10 pb-2"><span class="text-white">Sen–Jum</span><span>08:00–17:00</span></li>
             <li class="flex justify-between gap-4 border-b border-white/10 pb-2"><span class="text-white">Sabtu</span><span>08:00–14:00</span></li>
             <li class="flex justify-between gap-4"><span class="text-noodle">Minggu</span><span>Tutup</span></li>
@@ -954,7 +966,7 @@
         </div>
       </div>
 
-      <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-[#9CA3AF]">
+      <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-[#A8A29E]">
         <p>&copy; 2026 Bengkel Mas Das Balai Karya</p>
         <p class="font-mono tabular-nums">+62 856-4221-9597</p>
       </div>
@@ -964,7 +976,7 @@
   <!-- FLOATING WHATSAPP (Bersih, tanpa ring neon berkedip) -->
   <a href="https://wa.me/6285642219597" target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp Bengkel Mas Das"
      class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-wa hover:bg-[#1EBE5D] text-white shadow-lg shadow-black/20 flex items-center justify-center transition-colors">
-    <i class="fa-brands fa-whatsapp text-2xl sm:text-3xl"></i>
+    <i class="fa-brands fa-whatsapp text-2xl sm:text-3xl" aria-hidden="true"></i>
   </a>
 
   <!-- MODAL DETAIL PRODUK -->
@@ -972,12 +984,12 @@
     <div id="detail-modal-card" class="relative bg-surface w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-lg border border-line shadow-2xl grid grid-cols-1 md:grid-cols-2">
       <button id="modal-close" type="button" aria-label="Tutup detail produk"
               class="absolute top-3 right-3 z-10 w-10 h-10 rounded-md bg-white border border-line text-ink hover:border-ink flex items-center justify-center transition-colors">
-        <i class="fa-solid fa-xmark text-sm"></i>
+        <i class="fa-solid fa-xmark text-sm" aria-hidden="true"></i>
       </button>
 
       <div class="bg-paper aspect-[4/3] max-h-[260px] md:max-h-none md:aspect-square flex items-center justify-center p-3 sm:p-4 border-b md:border-b-0 md:border-r border-line">
-        <img id="modal-img" src="" alt="" class="max-w-full max-h-full object-contain hidden">
-        <i id="modal-empty" class="fa-solid fa-cube text-5xl text-[#9CA3AF] hidden"></i>
+        <img id="modal-img" src="" alt="" width="800" height="800" class="max-w-full max-h-full object-contain hidden">
+        <i id="modal-empty" class="fa-solid fa-cube text-5xl text-[#A8A29E] hidden" aria-hidden="true"></i>
       </div>
 
       <div class="p-5 sm:p-8 flex flex-col justify-between">
@@ -996,7 +1008,7 @@
         <div class="mt-6 pt-5 border-t border-line flex flex-col gap-2.5">
           <a id="modal-wa" href="#" target="_blank" rel="noopener noreferrer"
              class="h-12 rounded-md bg-noodle hover:bg-noodle-dark text-ink text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors">
-            <i class="fa-brands fa-whatsapp text-base"></i>
+            <i class="fa-brands fa-whatsapp text-base" aria-hidden="true"></i>
             <span>Tanya / Pesan via WhatsApp</span>
           </a>
           <button id="modal-dismiss" type="button"
@@ -1221,8 +1233,7 @@
             if (ok) {
               item.classList.add('is-visible');
               item.style.animationDelay = `${count * 55}ms`;
-              void item.offsetWidth;
-              item.classList.add('is-entering');
+              requestAnimationFrame(() => item.classList.add('is-entering'));
               count++;
             }
           });
@@ -1232,7 +1243,27 @@
       tabs.forEach((t) => t.addEventListener('click', () => filter(t.dataset.category)));
       if (resetBtn) resetBtn.addEventListener('click', () => filter('all'));
 
-      // Hero video control
+      // Hero & Bengkel video controls (pause automatically under prefers-reduced-motion)
+      const bengkelVideo = document.getElementById('bengkel-video');
+      const bengkelVideoBtn = document.getElementById('bengkel-video-btn');
+      const bengkelVideoIcon = document.getElementById('bengkel-video-icon');
+
+      if (reducedMotion) {
+        if (heroVideo) {
+          heroVideo.pause();
+          heroVideo.removeAttribute('autoplay');
+          if (heroVideoIcon) heroVideoIcon.className = 'fa-solid fa-play text-[11px]';
+          if (heroVideoLabel) heroVideoLabel.textContent = 'Putar video';
+          if (heroVideoBtn) heroVideoBtn.setAttribute('aria-label', 'Putar video bengkel');
+        }
+        if (bengkelVideo) {
+          bengkelVideo.pause();
+          bengkelVideo.removeAttribute('autoplay');
+          if (bengkelVideoIcon) bengkelVideoIcon.className = 'fa-solid fa-play text-[10px]';
+          if (bengkelVideoBtn) bengkelVideoBtn.setAttribute('aria-label', 'Putar video area bengkel');
+        }
+      }
+
       if (heroVideoBtn && heroVideo) {
         heroVideoBtn.addEventListener('click', () => {
           if (heroVideo.paused) {
@@ -1245,6 +1276,20 @@
             heroVideoIcon.className = 'fa-solid fa-play text-[11px]';
             heroVideoLabel.textContent = 'Putar video';
             heroVideoBtn.setAttribute('aria-label', 'Putar video bengkel');
+          }
+        });
+      }
+
+      if (bengkelVideoBtn && bengkelVideo) {
+        bengkelVideoBtn.addEventListener('click', () => {
+          if (bengkelVideo.paused) {
+            bengkelVideo.play();
+            bengkelVideoIcon.className = 'fa-solid fa-pause text-[10px]';
+            bengkelVideoBtn.setAttribute('aria-label', 'Jeda video area bengkel');
+          } else {
+            bengkelVideo.pause();
+            bengkelVideoIcon.className = 'fa-solid fa-play text-[10px]';
+            bengkelVideoBtn.setAttribute('aria-label', 'Putar video area bengkel');
           }
         });
       }
@@ -1285,24 +1330,32 @@
         }
       };
 
-      // Smooth Expandable Service Accordion
+      // Smooth Expandable Service Accordion (scoped to its own container so FAQ stays untouched)
       window.toggleService = function (btn) {
         const row = btn.closest('.service-acc');
         if (!row) return;
         const isOpen = row.getAttribute('data-open') === 'true';
-        document.querySelectorAll('.service-acc').forEach((r) => {
-          r.setAttribute('data-open', 'false');
-          const b = r.querySelector('button[aria-expanded]');
-          if (b) b.setAttribute('aria-expanded', 'false');
-        });
+        const wrap = row.parentElement;
+        if (wrap) {
+          wrap.querySelectorAll('.service-acc').forEach((r) => {
+            r.setAttribute('data-open', 'false');
+            const b = r.querySelector('button[aria-expanded]');
+            if (b) b.setAttribute('aria-expanded', 'false');
+          });
+        }
         if (!isOpen) {
           row.setAttribute('data-open', 'true');
           btn.setAttribute('aria-expanded', 'true');
         }
       };
 
-      // Detail modal
+      // Detail modal (with drag-guard, focus trap & focus return)
+      let lastModalTrigger = null;
+      let modalPointerDownTarget = null;
+      const modalFocusableSel = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
       function openModal(btn) {
+        lastModalTrigger = btn;
         document.getElementById('modal-cat').textContent = btn.dataset.kategori || 'Mesin Mie';
         document.getElementById('modal-title').textContent = btn.dataset.nama || '';
         document.getElementById('modal-price').textContent = 'Rp ' + (btn.dataset.harga || '0');
@@ -1349,24 +1402,54 @@
         modal.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
         if (lenis) lenis.stop();
+        setTimeout(() => modalClose.focus(), 60);
       }
       function closeModal() {
+        const trigger = lastModalTrigger;
+        lastModalTrigger = null;
         modal.classList.remove('is-open');
         modal.setAttribute('aria-hidden', 'true');
         document.body.style.overflow = '';
         if (lenis) lenis.start();
+        if (trigger && document.body.contains(trigger)) {
+          setTimeout(() => trigger.focus(), 40);
+        }
       }
       document.querySelectorAll('.detail-btn').forEach((b) => b.addEventListener('click', () => openModal(b)));
       modalClose.addEventListener('click', closeModal);
       modalDismiss.addEventListener('click', closeModal);
-      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      modal.addEventListener('pointerdown', (e) => { modalPointerDownTarget = e.target; });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal && modalPointerDownTarget === modal) closeModal();
+        modalPointerDownTarget = null;
+      });
       document.addEventListener('keydown', (e) => {
+        const modalOpen = modal.classList.contains('is-open');
         if (e.key === 'Escape') {
-          if (modal.classList.contains('is-open')) closeModal();
+          if (modalOpen) closeModal();
           if (mobileMenu.classList.contains('is-open')) toggleMenu(false);
+          return;
+        }
+        if (e.key === 'Tab' && modalOpen) {
+          const card = document.getElementById('detail-modal-card');
+          if (!card) return;
+          const focusables = Array.from(card.querySelectorAll(modalFocusableSel))
+            .filter((el) => el.offsetParent !== null);
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !card.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && (document.activeElement === last || !card.contains(document.activeElement))) {
+            e.preventDefault();
+            first.focus();
+          }
         }
       });
     })();
   </script>
+  @include('partials.wa-tracker')
+  @include('partials.theme-switcher')
 </body>
 </html>

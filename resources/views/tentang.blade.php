@@ -16,7 +16,7 @@
         <h1 class="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] leading-[1.08] text-white mb-4 max-w-3xl">
           Dibuat oleh orang bengkel, untuk kerja harian yang berat.
         </h1>
-        <p class="text-base sm:text-lg text-[#D1D5DB] max-w-2xl leading-relaxed">
+        <p class="text-base sm:text-lg text-[#D6D3D1] max-w-2xl leading-relaxed">
           Bengkel Mas Das Balai Karya melayani pembuatan, modifikasi, penjualan, dan servis mesin pembuat mie untuk UMKM hingga pabrik di seluruh Indonesia.
         </p>
       </div>

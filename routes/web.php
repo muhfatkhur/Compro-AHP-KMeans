@@ -12,13 +12,21 @@ use App\Http\Controllers\SpkController;
 use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CustomerDashboardController;
 use App\Http\Controllers\KuesionerController;
+use App\Http\Controllers\TrackController;
+use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\TrackPageView;
 
-Route::get('/', [HomeController::class, 'beranda'])->name('beranda');
-Route::get('/layanan', [HomeController::class, 'layanan'])->name('layanan');
-Route::get('/produk', [HomeController::class, 'produk'])->name('produk');
-Route::get('/tentang-kami', [HomeController::class, 'tentang'])->name('tentang');
-Route::get('/kontak', [HomeController::class, 'kontak'])->name('kontak');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+Route::middleware(TrackPageView::class)->group(function () {
+    Route::get('/', [HomeController::class, 'beranda'])->name('beranda');
+    Route::get('/layanan', [HomeController::class, 'layanan'])->name('layanan');
+    Route::get('/produk', [HomeController::class, 'produk'])->name('produk');
+    Route::get('/tentang-kami', [HomeController::class, 'tentang'])->name('tentang');
+    Route::get('/kontak', [HomeController::class, 'kontak'])->name('kontak');
+});
 Route::post('/kirim-pesan', [HomeController::class, 'simpanKontak'])->name('kirim.pesan');
+Route::post('/track', [TrackController::class, 'store'])->middleware('throttle:60,1')->name('track.event');
 
 // [DINONAKTIFKAN] Login/Register/Logout pelanggan tidak lagi diperlukan (kuesioner dihilangkan)
 // Route::post('/register-pelanggan', [CustomerAuthController::class, 'register'])->name('customer.register.submit');
@@ -51,6 +59,10 @@ Route::prefix('admin')->group(function () {
     Route::get('/konsultasi', [App\Http\Controllers\KonsultasiAdminController::class, 'index'])->name('admin.konsultasi');
     Route::put('/konsultasi/{id}/balas', [App\Http\Controllers\KonsultasiAdminController::class, 'balas'])->name('admin.konsultasi.balas');
     Route::delete('/konsultasi/{id}', [App\Http\Controllers\KonsultasiAdminController::class, 'destroy'])->name('admin.konsultasi.destroy');
+
+    Route::get('/kontak', [KontakController::class, 'kontak'])->name('admin.kontak');
+    Route::patch('/kontak/{id}/status', [KontakController::class, 'updateStatus'])->name('admin.kontak.status');
+    Route::delete('/kontak/{id}', [KontakController::class, 'destroy'])->name('admin.kontak.destroy');
     
     Route::get('/layanan', [LayananController::class, 'layanan'])->name('admin.layanan');
     Route::post('/layanan', [LayananController::class, 'store'])->name('admin.layanan.store');
@@ -60,7 +72,7 @@ Route::prefix('admin')->group(function () {
     Route::get('/produk', [ProdukController::class, 'produk'])->name('admin.produk');
     Route::post('/produk', [ProdukController::class, 'store'])->name('admin.produk.store');
     Route::put('/produk/{id}', [ProdukController::class, 'update'])->name('admin.produk.update');
-    Route::post('/admin/kategori', [ProdukController::class, 'storeKategori'])->name('admin.kategori.store');
+    Route::post('/kategori', [ProdukController::class, 'storeKategori'])->name('admin.kategori.store');
     Route::delete('/produk/{id}', [ProdukController::class, 'destroy'])->name('admin.produk.destroy'); 
     
     // [DINONAKTIFKAN] Algoritma K-Means & AHP dihilangkan
