@@ -22,6 +22,14 @@
       "dest": "/video/$1"
     },
     {
+      "src": "/storage/(.*)",
+      "dest": "/uploads/$1"
+    },
+    {
+      "src": "/uploads/(.*)",
+      "dest": "/uploads/$1"
+    },
+    {
       "src": "/favicon.ico",
       "dest": "/favicon.ico"
     },
