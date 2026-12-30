@@ -249,15 +249,15 @@
         </div>
     </main>
 
-    <div id="modalTambah" class="fixed inset-0 z-[100] flex items-center justify-center modal-overlay bg-black/60">
-        <div class="bg-[#09090b] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl modal-content overflow-hidden">
-            <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
+    <div id="modalTambah" class="fixed inset-0 z-[100] flex items-center justify-center p-4 modal-overlay bg-black/60">
+        <div class="bg-[#09090b] border border-white/10 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl modal-content overflow-hidden">
+            <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/[0.02] shrink-0">
                 <h3 class="font-jakarta font-bold text-white text-lg">Registrasi Produk Baru</h3>
                 <button onclick="toggleModal('modalTambah')" class="text-zinc-500 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-            <form action="{{ route('admin.produk.store') }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('admin.produk.store') }}" method="POST" enctype="multipart/form-data" class="flex flex-col min-h-0 flex-1">
                 @csrf
-                <div class="p-6 space-y-4">
+                <div class="p-6 space-y-4 overflow-y-auto">
                     <div>
                         <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Nama Produk</label>
                         <input type="text" name="nama_produk" required placeholder="Masukkan identitas barang..." class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
@@ -276,16 +276,41 @@
                         <input type="text" id="harga_display_tambah" onkeyup="formatRupiah(this, 'harga_raw_tambah')" required placeholder="Contoh: 1.500.000" class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
                         <input type="hidden" name="harga" id="harga_raw_tambah">
                     </div>
+                    <div class="pt-2 border-t border-white/5">
+                        <p class="text-[11px] font-bold text-orange-400 uppercase tracking-wider mb-3">Spesifikasi Teknis (Opsional)</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Kapasitas</label>
+                                <input type="text" name="kapasitas" placeholder="Contoh: 15 kg" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Daya / Penggerak</label>
+                                <input type="text" name="daya" placeholder="Contoh: Motor Listrik 1 PK" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Material</label>
+                                <input type="text" name="material" placeholder="Contoh: Stainless / Besi Tebal" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Ukuran Roll / Pisau</label>
+                                <input type="text" name="ukuran_roll" placeholder="Contoh: 6 inc / 1,5–2,5 mm" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Dimensi (Tampil di Detail)</label>
+                                <input type="text" name="dimensi" placeholder="Contoh: 60 x 45 x 90 cm" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                            </div>
+                        </div>
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Deskripsi Spesifikasi</label>
-                        <textarea name="deskripsi" required rows="4" placeholder="Jelaskan detail barang..." class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm resize-none"></textarea>
+                        <textarea name="deskripsi" required rows="3" placeholder="Jelaskan detail barang..." class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm resize-none"></textarea>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Foto Produk (Opsional)</label>
                         <input type="file" name="gambar" accept="image/*" class="w-full text-sm text-zinc-400">
                     </div>
                 </div>
-                <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-3 bg-white/[0.02]">
+                <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-3 bg-white/[0.02] shrink-0">
                     <button type="button" onclick="toggleModal('modalTambah')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-zinc-400 hover:bg-white/5 transition-colors">Batal</button>
                     <button type="submit" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all">Simpan Data</button>
                 </div>
@@ -316,16 +341,16 @@
     </div>
 
     @foreach($dataProduk ?? [] as $p)
-    <div id="modalEdit{{ $p->id }}" class="fixed inset-0 z-[100] flex items-center justify-center modal-overlay bg-black/60">
-        <div class="bg-[#09090b] border border-white/10 rounded-2xl w-full max-w-lg shadow-2xl modal-content overflow-hidden">
-            <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
+    <div id="modalEdit{{ $p->id }}" class="fixed inset-0 z-[100] flex items-center justify-center p-4 modal-overlay bg-black/60">
+        <div class="bg-[#09090b] border border-white/10 rounded-2xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl modal-content overflow-hidden">
+            <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/[0.02] shrink-0">
                 <h3 class="font-jakarta font-bold text-white text-lg">Modifikasi Produk</h3>
                 <button onclick="toggleModal('modalEdit{{ $p->id }}')" class="text-zinc-500 hover:text-white transition-colors"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-            <form action="{{ route('admin.produk.update', $p->id) }}" method="POST" enctype="multipart/form-data">
+            <form action="{{ route('admin.produk.update', $p->id) }}" method="POST" enctype="multipart/form-data" class="flex flex-col min-h-0 flex-1">
                 @csrf
                 @method('PUT')
-                <div class="p-6 space-y-4">
+                <div class="p-6 space-y-4 overflow-y-auto">
                     <div>
                         <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Nama Produk</label>
                         <input type="text" name="nama_produk" value="{{ $p->nama_produk }}" required class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
@@ -343,9 +368,34 @@
                         <input type="text" id="harga_display_{{ $p->id }}" onkeyup="formatRupiah(this, 'harga_raw_{{ $p->id }}')" value="{{ number_format($p->harga, 0, '', '.') }}" required class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm">
                         <input type="hidden" name="harga" id="harga_raw_{{ $p->id }}" value="{{ $p->harga }}">
                     </div>
+                    <div class="pt-2 border-t border-white/5">
+                        <p class="text-[11px] font-bold text-orange-400 uppercase tracking-wider mb-3">Spesifikasi Teknis (Opsional)</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Kapasitas</label>
+                                <input type="text" name="kapasitas" value="{{ $p->kapasitas }}" placeholder="Contoh: 15 kg" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Daya / Penggerak</label>
+                                <input type="text" name="daya" value="{{ $p->daya }}" placeholder="Contoh: Motor Listrik 1 PK" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Material</label>
+                                <input type="text" name="material" value="{{ $p->material }}" placeholder="Contoh: Stainless / Besi Tebal" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Ukuran Roll / Pisau</label>
+                                <input type="text" name="ukuran_roll" value="{{ $p->ukuran_roll }}" placeholder="Contoh: 6 inc / 1,5–2,5 mm" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-1.5">Dimensi (Tampil di Detail)</label>
+                                <input type="text" name="dimensi" value="{{ $p->dimensi }}" placeholder="Contoh: 60 x 45 x 90 cm" class="w-full input-dark rounded-xl px-3.5 py-2.5 font-jakarta text-sm">
+                            </div>
+                        </div>
+                    </div>
                     <div>
                         <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Deskripsi Spesifikasi</label>
-                        <textarea name="deskripsi" required rows="4" class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm resize-none">{{ $p->deskripsi }}</textarea>
+                        <textarea name="deskripsi" required rows="3" class="w-full input-dark rounded-xl px-4 py-3 font-jakarta text-sm resize-none">{{ $p->deskripsi }}</textarea>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Perbarui Foto (Opsional)</label>
@@ -355,7 +405,7 @@
                         @endif
                     </div>
                 </div>
-                <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-3 bg-white/[0.02]">
+                <div class="px-6 py-4 border-t border-white/5 flex justify-end gap-3 bg-white/[0.02] shrink-0">
                     <button type="button" onclick="toggleModal('modalEdit{{ $p->id }}')" class="px-5 py-2.5 rounded-xl text-sm font-bold text-zinc-400 hover:bg-white/5 transition-colors">Batal</button>
                     <button type="submit" class="bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-500 hover:to-orange-400 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-[0_0_15px_rgba(249,115,22,0.3)] transition-all">Simpan Perubahan</button>
                 </div>

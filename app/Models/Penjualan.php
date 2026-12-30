@@ -13,6 +13,11 @@ class Penjualan extends Model
         'kategori_id',
         'nama_produk',
         'deskripsi',
+        'kapasitas',
+        'daya',
+        'material',
+        'ukuran_roll',
+        'dimensi',
         'harga',
         'gambar'
     ];

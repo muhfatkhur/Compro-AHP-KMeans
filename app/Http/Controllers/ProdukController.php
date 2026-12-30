@@ -42,6 +42,11 @@ class ProdukController extends Controller
             'kategori_id' => 'required|exists:kategori,id', // Validasi ke tabel 'kategori'
             'harga' => 'required|numeric',
             'deskripsi' => 'required|string',
+            'kapasitas' => 'nullable|string|max:120',
+            'daya' => 'nullable|string|max:120',
+            'material' => 'nullable|string|max:120',
+            'ukuran_roll' => 'nullable|string|max:120',
+            'dimensi' => 'nullable|string|max:120',
             'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048'
         ]);
 
@@ -55,6 +60,11 @@ class ProdukController extends Controller
             'kategori_id' => $request->kategori_id,
             'harga' => $request->harga,
             'deskripsi' => $request->deskripsi,
+            'kapasitas' => $request->kapasitas,
+            'daya' => $request->daya,
+            'material' => $request->material,
+            'ukuran_roll' => $request->ukuran_roll,
+            'dimensi' => $request->dimensi,
             'gambar' => $gambarPath
         ]);
 
@@ -68,6 +78,11 @@ class ProdukController extends Controller
             'kategori_id' => 'required|exists:kategori,id', // Validasi ke tabel 'kategori'
             'harga' => 'required|numeric',
             'deskripsi' => 'required|string',
+            'kapasitas' => 'nullable|string|max:120',
+            'daya' => 'nullable|string|max:120',
+            'material' => 'nullable|string|max:120',
+            'ukuran_roll' => 'nullable|string|max:120',
+            'dimensi' => 'nullable|string|max:120',
             'gambar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048'
         ]);
 
@@ -86,6 +101,11 @@ class ProdukController extends Controller
             'kategori_id' => $request->kategori_id,
             'harga' => $request->harga,
             'deskripsi' => $request->deskripsi,
+            'kapasitas' => $request->kapasitas,
+            'daya' => $request->daya,
+            'material' => $request->material,
+            'ukuran_roll' => $request->ukuran_roll,
+            'dimensi' => $request->dimensi,
             'gambar' => $gambarPath
         ]);
 

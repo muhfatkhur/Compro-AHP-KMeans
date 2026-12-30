@@ -3,8 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
   <title>Bengkel Mas Das Balai Karya — Spesialis Mesin Mie</title>
   <meta name="description" content="Pembuatan, modifikasi, dan servis mesin produksi mie untuk UMKM hingga pabrik di seluruh Indonesia.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:site_name" content="Bengkel Mas Das Balai Karya">
+  <meta property="og:title" content="Bengkel Mas Das Balai Karya — Spesialis Mesin Mie">
+  <meta property="og:description" content="Pembuatan, modifikasi, dan servis mesin produksi mie untuk UMKM hingga pabrik di seluruh Indonesia.">
+  <meta property="og:url" content="{{ url()->current() }}">
+  <meta property="og:image" content="{{ asset('images/mekanik.jpg') }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Bengkel Mas Das Balai Karya — Spesialis Mesin Mie">
+  <meta name="twitter:description" content="Pembuatan, modifikasi, dan servis mesin produksi mie untuk UMKM hingga pabrik di seluruh Indonesia.">
+  <meta name="twitter:image" content="{{ asset('images/mekanik.jpg') }}">
   @include('partials.fonts')
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.css">
@@ -235,9 +247,15 @@
       transform: scale(1.03);
     }
 
-    /* #3 Smooth Swap Filter Katalog (Exit -> Enter Crossfade) */
+    /* #3 Smooth Swap Filter Katalog + Clean Product Card Hover Lift */
     .product-item {
-      transition: opacity 0.28s var(--ease-calm), transform 0.34s var(--ease-calm);
+      transition: opacity 0.28s var(--ease-calm), transform 0.32s var(--ease-calm), border-color 0.24s ease, box-shadow 0.28s ease;
+    }
+
+    .product-item:hover {
+      transform: translate3d(0, -4px, 0);
+      border-color: #FFB238;
+      box-shadow: 0 16px 32px -18px rgba(17, 24, 39, 0.22);
     }
 
     .product-item.is-exiting {
@@ -253,6 +271,52 @@
     @keyframes swapEnter {
       from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
       to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+
+    /* Smooth Expandable Service Accordion */
+    .service-acc-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.38s var(--ease-calm);
+    }
+
+    .service-acc-inner {
+      overflow: hidden;
+      opacity: 0;
+      transform: translate3d(0, -4px, 0);
+      transition: opacity 0.26s ease, transform 0.32s var(--ease-calm);
+    }
+
+    .service-acc[data-open="true"] .service-acc-body {
+      grid-template-rows: 1fr;
+    }
+
+    .service-acc[data-open="true"] .service-acc-inner {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition-delay: 0.06s;
+    }
+
+    .service-acc .service-plus {
+      transition: transform 0.3s var(--ease-calm), border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .service-acc[data-open="true"] .service-plus {
+      transform: rotate(45deg);
+      border-color: #111827;
+      background-color: #111827;
+      color: #FFFFFF;
+    }
+
+    /* 4-Step Connector Line Draw */
+    .step-line {
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.95s var(--ease-calm);
+    }
+
+    .step-line.is-visible {
+      transform: scaleX(1);
     }
 
     /* #12 Spring Modal & Staggered Mobile Drawer (floats over hero, zero push jump) */
@@ -328,8 +392,11 @@
         transform: none !important;
         transition: none !important;
       }
-      .line-draw::before, .line-draw-bottom::after {
+      .line-draw::before, .line-draw-bottom::after, .step-line {
         transform: scaleX(1) !important;
+        transition: none !important;
+      }
+      .service-acc-body, .service-acc-inner, .service-plus, .product-item {
         transition: none !important;
       }
       .product-item.is-entering {
@@ -402,7 +469,7 @@
              class="w-full h-full object-cover object-center scale-[1.04]">
         <video autoplay loop muted playsinline poster="{{ asset('images/mekanik.jpg') }}" id="hero-video"
                class="hidden md:block absolute inset-0 w-full h-full object-cover opacity-80">
-          <source src="{{ asset('video/background-web.mov') }}" type="video/mp4">
+          <source src="{{ asset('video/background-web.mp4') }}" type="video/mp4">
         </video>
         <div class="absolute inset-0 bg-gradient-to-r from-[#111827]/92 via-[#111827]/78 to-[#111827]/42"></div>
         <div class="absolute inset-0 bg-gradient-to-t from-[#111827]/75 via-transparent to-transparent"></div>
@@ -479,35 +546,58 @@
 
         <div class="divide-y divide-line border-b border-line">
           @forelse($dataLayanan ?? [] as $index => $layanan)
-            <article class="py-6 sm:py-10 grid grid-cols-12 gap-4 sm:gap-6 md:gap-8 items-start md:items-center">
-              <div class="col-span-4 sm:col-span-3">
-                <div class="curtain aspect-square w-full max-w-[180px] rounded-lg bg-paper border border-line" data-delay="{{ $index * 80 }}">
-                  @if($layanan->gambar)
-                    <img src="{{ asset('storage/' . $layanan->gambar) }}" alt="{{ $layanan->nama_layanan }}" class="hover-zoom w-full h-full object-cover">
-                  @else
-                    <div class="w-full h-full flex items-center justify-center text-[#9CA3AF]">
-                      <i class="fa-solid fa-wrench text-2xl"></i>
-                    </div>
-                  @endif
+            @php
+              $servisWa = 'https://wa.me/6285642219597?text=' . rawurlencode('Halo Bengkel Mas Das, saya ingin tanya jadwal dan estimasi biaya untuk ' . $layanan->nama_layanan . '.');
+            @endphp
+            <article class="service-acc" data-open="{{ $index === 0 ? 'true' : 'false' }}">
+              <button type="button" onclick="toggleService(this)" aria-expanded="{{ $index === 0 ? 'true' : 'false' }}"
+                      class="w-full py-6 sm:py-8 grid grid-cols-12 gap-4 sm:gap-6 md:gap-8 items-center text-left group">
+                <div class="col-span-3 sm:col-span-2 md:col-span-2">
+                  <div class="curtain aspect-square w-full max-w-[116px] rounded-lg bg-paper border border-line" data-delay="{{ $index * 70 }}">
+                    @if($layanan->gambar)
+                      <img src="{{ asset('storage/' . $layanan->gambar) }}" alt="{{ $layanan->nama_layanan }}" class="hover-zoom w-full h-full object-cover">
+                    @else
+                      <div class="w-full h-full flex items-center justify-center text-[#9CA3AF]">
+                        <i class="fa-solid fa-wrench text-xl"></i>
+                      </div>
+                    @endif
+                  </div>
                 </div>
-              </div>
 
-              <div class="col-span-8 sm:col-span-9 md:col-span-6 reveal-left" data-delay="{{ $index * 80 + 60 }}">
-                <p class="font-mono text-xs text-muted tabular-nums mb-1">0{{ $index + 1 }}</p>
-                <h3 class="text-lg sm:text-2xl font-bold tracking-[-0.02em] text-ink mb-1.5 sm:mb-2">
-                  {{ $layanan->nama_layanan }}
-                </h3>
-                <p class="text-sm sm:text-base text-muted leading-relaxed">
-                  {{ $layanan->deskripsi }}
-                </p>
-              </div>
+                <div class="col-span-7 sm:col-span-8 md:col-span-8 reveal-left" data-delay="{{ $index * 70 + 40 }}">
+                  <p class="font-mono text-xs text-muted tabular-nums mb-1">0{{ $index + 1 }}</p>
+                  <h3 class="text-lg sm:text-2xl font-bold tracking-[-0.02em] text-ink group-hover:text-noodle-ink transition-colors">
+                    {{ $layanan->nama_layanan }}
+                  </h3>
+                </div>
 
-              <div class="col-span-12 md:col-span-3 md:text-right reveal-right" data-delay="{{ $index * 80 + 100 }}">
-                <a href="{{ route('kontak') }}"
-                   class="w-full md:w-auto inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md border border-line hover:border-ink text-sm font-semibold text-ink transition-colors">
-                  <span>Jadwalkan servis</span>
-                  <i class="fa-solid fa-arrow-right text-xs"></i>
-                </a>
+                <div class="col-span-2 flex justify-end">
+                  <span class="service-plus w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-line text-ink flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                  </span>
+                </div>
+              </button>
+
+              <div class="service-acc-body">
+                <div class="service-acc-inner">
+                  <div class="pb-7 sm:pb-8 sm:pl-[calc(16.666%+1.5rem)] md:pl-[calc(16.666%+2rem)] flex flex-col md:flex-row md:items-end justify-between gap-5">
+                    <p class="text-sm sm:text-base text-muted leading-relaxed max-w-2xl">
+                      {{ $layanan->deskripsi }}
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
+                      <a href="{{ $servisWa }}" target="_blank" rel="noopener noreferrer"
+                         class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md bg-noodle hover:bg-noodle-dark text-ink text-sm font-bold transition-colors whitespace-nowrap">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                        <span>Tanya via WA</span>
+                      </a>
+                      <a href="{{ route('kontak') }}"
+                         class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-md border border-line hover:border-ink text-sm font-semibold text-ink transition-colors whitespace-nowrap">
+                        <span>Jadwalkan servis</span>
+                        <i class="fa-solid fa-arrow-right text-xs"></i>
+                      </a>
+                    </div>
+                  </div>
+                </div>
               </div>
             </article>
           @empty
@@ -548,29 +638,44 @@
           </div>
         @endif
 
-        <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-10 sm:gap-y-12">
+        <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           @forelse($dataProduk ?? [] as $produk)
             @php
               $namaKategori = $produk->kategori->nama_kategori ?? 'Mesin Mie';
               $hargaFmt = number_format($produk->harga, 0, ',', '.');
               $imgUrl = $produk->gambar ? asset('storage/' . $produk->gambar) : '';
-              $waUrl = 'https://wa.me/6285642219597?text=' . rawurlencode('Halo Bengkel Mas Das, saya ingin tanya detail produk ' . $produk->nama_produk . '.');
+              $waUrl = 'https://wa.me/6285642219597?text=' . rawurlencode('Halo Bengkel Mas Das, saya ingin tanya detail produk ' . $produk->nama_produk . ' (Rp ' . $hargaFmt . ').');
+              $cardSpecs = collect([
+                ['label' => 'Kapasitas', 'value' => $produk->kapasitas],
+                ['label' => 'Daya', 'value' => $produk->daya],
+                ['label' => 'Ukuran Roll', 'value' => $produk->ukuran_roll],
+                ['label' => 'Material', 'value' => $produk->material],
+              ])->filter(fn ($s) => filled($s['value']))->take(3)->values();
+              $modalSpecs = collect([
+                ['label' => 'Kategori', 'value' => ucfirst($namaKategori)],
+                ['label' => 'Kapasitas', 'value' => $produk->kapasitas],
+                ['label' => 'Daya / Penggerak', 'value' => $produk->daya],
+                ['label' => 'Ukuran Roll / Pisau', 'value' => $produk->ukuran_roll],
+                ['label' => 'Material', 'value' => $produk->material],
+                ['label' => 'Dimensi', 'value' => $produk->dimensi],
+              ])->filter(fn ($s) => filled($s['value']))->values();
             @endphp
-            <article class="product-item group flex flex-col reveal-up"
+            <article class="product-item group flex flex-col bg-surface border border-line rounded-xl overflow-hidden reveal-up"
                      data-category="{{ strtolower($namaKategori) }}"
                      data-delay="{{ $loop->index * 70 }}">
               <button type="button"
-                      class="detail-btn block w-full aspect-square rounded-lg overflow-hidden bg-surface border border-line mb-4 text-left"
+                      class="detail-btn block w-full aspect-square overflow-hidden bg-paper border-b border-line text-left"
                       data-nama="{{ $produk->nama_produk }}"
                       data-kategori="{{ $namaKategori }}"
                       data-harga="{{ $hargaFmt }}"
                       data-deskripsi="{{ $produk->deskripsi }}"
                       data-gambar="{{ $imgUrl }}"
                       data-wa="{{ $waUrl }}"
+                      data-specs='@json($modalSpecs)'
                       aria-label="Lihat detail {{ $produk->nama_produk }}">
                 @if($imgUrl)
                   <img src="{{ $imgUrl }}" alt="{{ $produk->nama_produk }}" loading="lazy"
-                       class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                       class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]">
                 @else
                   <div class="w-full h-full flex items-center justify-center text-[#9CA3AF]">
                     <i class="fa-solid fa-cube text-4xl"></i>
@@ -578,35 +683,48 @@
                 @endif
               </button>
 
-              <div class="flex-1 flex flex-col justify-between">
+              <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
                 <div>
                   <p class="text-xs font-medium text-muted capitalize mb-1">{{ $namaKategori }}</p>
-                  <h3 class="text-lg font-bold tracking-[-0.015em] text-ink leading-snug mb-1">
+                  <h3 class="text-lg font-bold tracking-[-0.015em] text-ink leading-snug mb-1.5">
                     {{ $produk->nama_produk }}
                   </h3>
-                  <p class="font-mono text-[15px] font-semibold text-noodle-ink tabular-nums mb-2">
+                  <p class="font-mono text-base font-semibold text-noodle-ink tabular-nums mb-4">
                     Rp {{ $hargaFmt }}
                   </p>
-                  <p class="text-sm text-muted line-clamp-2 leading-relaxed">
-                    {{ $produk->deskripsi }}
-                  </p>
+
+                  @if($cardSpecs->isNotEmpty())
+                    <dl class="divide-y divide-line border-y border-line text-sm">
+                      @foreach($cardSpecs as $spec)
+                        <div class="py-2 flex items-baseline justify-between gap-3">
+                          <dt class="text-muted shrink-0">{{ $spec['label'] }}</dt>
+                          <dd class="font-mono text-[13px] font-medium text-ink text-right tabular-nums">{{ $spec['value'] }}</dd>
+                        </div>
+                      @endforeach
+                    </dl>
+                  @else
+                    <p class="text-sm text-muted line-clamp-2 leading-relaxed">
+                      {{ $produk->deskripsi }}
+                    </p>
+                  @endif
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-line flex items-center justify-between gap-3 text-sm">
+                <div class="grid grid-cols-2 gap-2.5">
                   <button type="button"
-                          class="detail-btn min-h-[40px] inline-flex items-center font-medium text-muted hover:text-ink transition-colors"
+                          class="detail-btn h-11 px-3 rounded-md border border-line hover:border-ink text-sm font-semibold text-ink transition-colors"
                           data-nama="{{ $produk->nama_produk }}"
                           data-kategori="{{ $namaKategori }}"
                           data-harga="{{ $hargaFmt }}"
                           data-deskripsi="{{ $produk->deskripsi }}"
                           data-gambar="{{ $imgUrl }}"
-                          data-wa="{{ $waUrl }}">
-                    Detail produk
+                          data-wa="{{ $waUrl }}"
+                          data-specs='@json($modalSpecs)'>
+                    Detail
                   </button>
                   <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer"
-                     class="min-h-[40px] font-semibold text-ink hover:text-noodle-ink inline-flex items-center gap-1.5 transition-colors">
-                    <i class="fa-brands fa-whatsapp text-sm"></i>
-                    <span>Pesan via WA</span>
+                     class="h-11 px-3 rounded-md bg-noodle hover:bg-noodle-dark text-ink text-sm font-bold inline-flex items-center justify-center gap-1.5 transition-colors">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Pesan WA</span>
                   </a>
                 </div>
               </div>
@@ -653,7 +771,7 @@
             <div class="curtain sm:col-span-4 rounded-lg bg-ink aspect-[16/10] sm:aspect-auto sm:min-h-[220px]" style="--curtain-bg:#111827" data-delay="220">
               <video autoplay loop muted playsinline poster="{{ asset('images/mekanik.jpg') }}"
                      class="w-full h-full object-cover">
-                <source src="{{ asset('video/area.MOV') }}" type="video/mp4">
+                <source src="{{ asset('video/area.mp4') }}" type="video/mp4">
               </video>
             </div>
           </div>
@@ -684,7 +802,89 @@
       </div>
     </section>
 
-    <!-- 5. CTA PENUTUP (Flat Solid Golden Noodle — Tanpa Stripes Norak) -->
+    <!-- 5. CARA PESAN & SERVIS (4 Langkah Ringkas + Garis Penghubung Animasi) -->
+    <section id="cara-pesan" class="bg-paper py-16 sm:py-24 border-b border-line overflow-x-clip">
+      <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10">
+        <div class="max-w-xl mb-10 sm:mb-14 reveal-left">
+          <p class="text-sm font-semibold text-noodle-ink mb-1.5 sm:mb-2">Alur Order</p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-ink">
+            Cara Pesan &amp; Servis
+          </h2>
+        </div>
+
+        <div class="relative">
+          <div class="step-line hidden lg:block absolute top-5 left-5 right-5 h-px bg-[#D1D5DB]" aria-hidden="true"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 relative z-10">
+            <div class="reveal-up" data-delay="0">
+              <div class="w-10 h-10 rounded-full bg-surface border border-ink text-ink font-mono text-xs font-semibold flex items-center justify-center mb-4">01</div>
+              <h3 class="text-base font-bold text-ink mb-1.5">Konsultasi</h3>
+              <p class="text-sm text-muted leading-relaxed">Sampaikan jenis mesin yang dicari atau keluhan mesin lama lewat WhatsApp atau form kontak.</p>
+            </div>
+            <div class="reveal-up" data-delay="80">
+              <div class="w-10 h-10 rounded-full bg-surface border border-ink text-ink font-mono text-xs font-semibold flex items-center justify-center mb-4">02</div>
+              <h3 class="text-base font-bold text-ink mb-1.5">Estimasi Terbuka</h3>
+              <p class="text-sm text-muted leading-relaxed">Estimasi biaya dijelaskan dulu sebelum mesin dibongkar atau mulai dirakit.</p>
+            </div>
+            <div class="reveal-up" data-delay="160">
+              <div class="w-10 h-10 rounded-full bg-surface border border-ink text-ink font-mono text-xs font-semibold flex items-center justify-center mb-4">03</div>
+              <h3 class="text-base font-bold text-ink mb-1.5">Perakitan / Servis</h3>
+              <p class="text-sm text-muted leading-relaxed">Unit dikerjakan dan disetel langsung oleh teknisi bengkel sampai siap dipakai kerja harian.</p>
+            </div>
+            <div class="reveal-up" data-delay="240">
+              <div class="w-10 h-10 rounded-full bg-noodle border border-noodle text-ink font-mono text-xs font-semibold flex items-center justify-center mb-4">04</div>
+              <h3 class="text-base font-bold text-ink mb-1.5">Kirim Nasional</h3>
+              <p class="text-sm text-muted leading-relaxed">Dikemas rapi dan aman untuk pengiriman luar kota maupun luar pulau seluruh Indonesia.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. FAQ SINGKAT (Pertanyaan Umum Pembeli) -->
+    <section id="faq" class="bg-surface py-16 sm:py-24 border-b border-line overflow-x-clip">
+      <div class="max-w-4xl mx-auto px-4 sm:px-8 lg:px-10">
+        <div class="mb-8 sm:mb-10 reveal-left">
+          <p class="text-sm font-semibold text-noodle-ink mb-1.5 sm:mb-2">Tanya Jawab</p>
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-[-0.03em] text-ink">
+            Pertanyaan Umum
+          </h2>
+        </div>
+
+        <div class="divide-y divide-line border-y border-line">
+          @php
+            $faqs = [
+              ['q' => 'Apakah bisa kirim mesin ke luar kota atau luar pulau?', 'a' => 'Bisa. Setiap pesanan dikemas rapi dan aman untuk pengiriman ke seluruh Indonesia. Hubungi kami lewat WhatsApp untuk estimasi ongkir ke kota tujuan Anda.'],
+              ['q' => 'Bagaimana alur servis jika mesin lama bermasalah?', 'a' => 'Kirim foto atau cerita singkat kendala mesin melalui WhatsApp atau form kontak. Kami akan menjelaskan estimasi biaya terlebih dahulu sebelum mesin dibongkar atau dikerjakan.'],
+              ['q' => 'Apakah suku cadang tersedia jika nanti ada part yang aus?', 'a' => 'Kami menyediakan dukungan suku cadang dan perawatan mulai dari servis ringan, sedang (dinamo dan pengecatan ulang), hingga servis besar (as press, gigi mesin, dan rangka).'],
+              ['q' => 'Apakah harus daftar akun untuk memesan atau berkonsultasi?', 'a' => 'Tidak perlu. Anda bisa langsung chat WhatsApp atau mengisi form kontak tanpa login untuk menanyakan harga, spesifikasi, maupun jadwal servis.'],
+            ];
+          @endphp
+          @foreach($faqs as $i => $faq)
+            <div class="service-acc" data-open="{{ $i === 0 ? 'true' : 'false' }}">
+              <button type="button" onclick="toggleFaq(this)" aria-expanded="{{ $i === 0 ? 'true' : 'false' }}"
+                      class="w-full py-5 flex items-center justify-between gap-4 text-left group">
+                <h3 class="text-base sm:text-lg font-bold text-ink group-hover:text-noodle-ink transition-colors">
+                  {{ $faq['q'] }}
+                </h3>
+                <span class="service-plus w-9 h-9 rounded-full border border-line text-ink flex items-center justify-center shrink-0">
+                  <i class="fa-solid fa-plus text-xs"></i>
+                </span>
+              </button>
+              <div class="service-acc-body">
+                <div class="service-acc-inner">
+                  <p class="pb-5 pr-10 text-sm sm:text-base text-muted leading-relaxed">
+                    {{ $faq['a'] }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          @endforeach
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. CTA PENUTUP (Flat Solid Golden Noodle — Tanpa Stripes Norak) -->
     <section class="bg-noodle text-ink">
       <div class="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-12 sm:py-16 flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-7">
         <div class="max-w-xl">
@@ -785,6 +985,11 @@
           <p id="modal-cat" class="text-xs font-medium text-muted capitalize mb-1.5"></p>
           <h3 id="modal-title" class="text-2xl font-extrabold tracking-[-0.02em] text-ink mb-2 pr-8"></h3>
           <p id="modal-price" class="font-mono text-lg font-semibold text-noodle-ink tabular-nums pb-4 mb-4 border-b border-line"></p>
+          <div id="modal-specs-wrap" class="hidden mb-4 border border-line rounded-lg overflow-hidden">
+            <table class="w-full text-sm">
+              <tbody id="modal-specs" class="divide-y divide-line"></tbody>
+            </table>
+          </div>
           <p id="modal-desc" class="text-sm sm:text-base text-muted leading-relaxed whitespace-pre-line"></p>
         </div>
 
@@ -947,8 +1152,8 @@
         sections.forEach((s) => spy.observe(s));
       }
 
-      // #1, #6, #7, #8 Unified IntersectionObserver (reveals, curtains, line draws)
-      const animatedEls = document.querySelectorAll('.reveal, .reveal-up, .reveal-left, .reveal-right, .curtain, .line-draw, .line-draw-bottom');
+      // #1, #6, #7, #8 Unified IntersectionObserver (reveals, curtains, line draws, step connector)
+      const animatedEls = document.querySelectorAll('.reveal, .reveal-up, .reveal-left, .reveal-right, .curtain, .line-draw, .line-draw-bottom, .step-line');
       function revealEl(el) {
         if (el.classList.contains('is-visible')) return;
         const d = parseInt(el.dataset.delay || '0', 10);
@@ -1062,6 +1267,40 @@
         }
       });
 
+      window.toggleFaq = function (btn) {
+        const row = btn.closest('.service-acc');
+        if (!row) return;
+        const isOpen = row.getAttribute('data-open') === 'true';
+        const wrap = row.parentElement;
+        if (wrap) {
+          wrap.querySelectorAll('.service-acc').forEach((r) => {
+            r.setAttribute('data-open', 'false');
+            const b = r.querySelector('button[aria-expanded]');
+            if (b) b.setAttribute('aria-expanded', 'false');
+          });
+        }
+        if (!isOpen) {
+          row.setAttribute('data-open', 'true');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      };
+
+      // Smooth Expandable Service Accordion
+      window.toggleService = function (btn) {
+        const row = btn.closest('.service-acc');
+        if (!row) return;
+        const isOpen = row.getAttribute('data-open') === 'true';
+        document.querySelectorAll('.service-acc').forEach((r) => {
+          r.setAttribute('data-open', 'false');
+          const b = r.querySelector('button[aria-expanded]');
+          if (b) b.setAttribute('aria-expanded', 'false');
+        });
+        if (!isOpen) {
+          row.setAttribute('data-open', 'true');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      };
+
       // Detail modal
       function openModal(btn) {
         document.getElementById('modal-cat').textContent = btn.dataset.kategori || 'Mesin Mie';
@@ -1069,6 +1308,30 @@
         document.getElementById('modal-price').textContent = 'Rp ' + (btn.dataset.harga || '0');
         document.getElementById('modal-desc').textContent = btn.dataset.deskripsi || '';
         document.getElementById('modal-wa').href = btn.dataset.wa || 'https://wa.me/6285642219597';
+
+        const specsWrap = document.getElementById('modal-specs-wrap');
+        const specsBody = document.getElementById('modal-specs');
+        let specs = [];
+        try { specs = JSON.parse(btn.dataset.specs || '[]'); } catch (e) { specs = []; }
+        specsBody.innerHTML = '';
+        if (specs.length > 0) {
+          specs.forEach((s) => {
+            const tr = document.createElement('tr');
+            tr.className = 'odd:bg-paper/60';
+            const th = document.createElement('th');
+            th.scope = 'row';
+            th.className = 'px-3.5 py-2 font-medium text-muted text-left';
+            th.textContent = s.label;
+            const td = document.createElement('td');
+            td.className = 'px-3.5 py-2 font-mono text-[13px] font-medium text-ink text-right tabular-nums';
+            td.textContent = s.value;
+            tr.append(th, td);
+            specsBody.appendChild(tr);
+          });
+          specsWrap.classList.remove('hidden');
+        } else {
+          specsWrap.classList.add('hidden');
+        }
 
         const img = document.getElementById('modal-img');
         const empty = document.getElementById('modal-empty');
